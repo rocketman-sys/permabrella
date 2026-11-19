@@ -27,6 +27,10 @@ const panels = [
   { href: "/community", title: "Ask the community", blurb: "Practical knowledge, shared locally.", icon: "/brand/icon-qa.svg" },
 ];
 
+function showAgroecologyFeature(region: Region | undefined, now = new Date()) {
+  return (!region || region === "byron_bay") && now.getTime() < Date.parse("2027-02-25T08:30:00+11:00");
+}
+
 export default async function Home({ searchParams }: {
   searchParams: Promise<{ region?: string }>;
 }) {
@@ -45,6 +49,17 @@ export default async function Home({ searchParams }: {
         </div>
         <Suspense fallback={<HeroStats />}><HomeStats /></Suspense>
       </section>
+      {showAgroecologyFeature(region) && (
+        <section aria-labelledby="featured-event-heading" className="mt-6 flex flex-col gap-4 rounded-xl border border-[var(--pb-line)] bg-[var(--pb-surface)] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          <div>
+            <p className="pb-tag text-[var(--pb-accent-2)]">Featured event</p>
+            <h2 id="featured-event-heading" className="pb-display mt-1 text-xl sm:text-2xl">Growing Roots Foundational Agroecology Training</h2>
+            <p className="mt-2 text-sm font-semibold">25 February to 13 June 2027 · The Farm, Byron Bay</p>
+            <p className="mt-1 max-w-2xl text-sm text-[var(--pb-ink-soft)]">Learn by doing in a working food forest. This hands-on course explores regenerative food production, permaculture and agroforestry over four months.</p>
+          </div>
+          <Link href="/events/f3214cbf-18d4-4cae-b075-aee3fb91eaa4" className={`${networkButton} shrink-0`}>View course details</Link>
+        </section>
+      )}
       <section className="mt-7 sm:mt-9" aria-labelledby="browse-heading">
         <h2 id="browse-heading" className="pb-display text-2xl">Explore the community</h2>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{panels.map((p) => <QuickAccessCard key={p.href} href={region ? `${p.href}?region=${region}` : p.href} iconSrc={p.icon} iconAlt="" title={p.title} description={p.blurb} />)}</div>
