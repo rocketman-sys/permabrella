@@ -25,39 +25,39 @@ const panels = [
     href: "/directory",
     title: "Find a local group",
     blurb: "Community gardens, growers and neighbours.",
-    icon: "/brand/icon-groups.svg",
+    icon: "groups",
   },
   {
     href: "/events",
     title: "Join an event",
     blurb: "Workshops, working bees and skill shares.",
-    icon: "/brand/icon-events.svg",
+    icon: "events",
   },
   {
     href: "/offerings",
     title: "Give, swap or ask",
     blurb: "Share produce, seeds, tools and skills.",
-    icon: "/brand/icon-offerings.svg",
+    icon: "offerings",
   },
   {
     href: "/land-connect",
     title: "Connect over land",
     blurb: "Find growing space or someone to help.",
-    icon: "/brand/icon-land.svg",
+    icon: "land",
   },
   {
     href: "/grants",
     title: "Find funding",
     blurb: "Grants and support for local projects.",
-    icon: "/brand/icon-grants.svg",
+    icon: "grants",
   },
   {
     href: "/community",
     title: "Ask the community",
     blurb: "Practical knowledge, shared locally.",
-    icon: "/brand/icon-qa.svg",
+    icon: "qa",
   },
-];
+] as const;
 
 function showAgroecologyFeature(region: Region | undefined, now = new Date()) {
   return (!region || region === "byron_bay") && now.getTime() < Date.parse("2027-02-25T08:30:00+11:00");
@@ -69,7 +69,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
     <div className="mx-auto max-w-6xl px-4 py-4 sm:px-5 md:py-10">
       <section
         aria-labelledby="home-heading"
-        className="rounded-xl border border-[var(--pb-line)] bg-[var(--pb-surface)] p-5 sm:p-8"
+        className="pb-home-intro rounded-xl border border-[var(--pb-line)] bg-[var(--pb-surface)] p-5 sm:p-8"
       >
         <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_15rem] lg:items-center lg:gap-8">
           <div className="min-w-0 max-w-3xl">
@@ -103,8 +103,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
             <QuickAccessCard
               key={p.href}
               href={region ? `${p.href}?region=${region}` : p.href}
-              iconSrc={p.icon}
-              iconAlt=""
+              subject={p.icon}
               title={p.title}
               description={p.blurb}
             />

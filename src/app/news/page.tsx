@@ -25,6 +25,7 @@ export default async function NewsPage({
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
       <PageHeroBar
+        subject="mail"
         title="News and updates"
         subtitle="Noteworthy regional news, project milestones, and hub announcements from the community."
         actions={

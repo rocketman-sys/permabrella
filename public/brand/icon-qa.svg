@@ -1,6 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" fill="none">
-  <title>Community Q&amp;A</title>
-  <path d="M 52 20 H 82 Q 86 20 86 24 V 46 Q 86 50 82 50 H 66 L 58 58 V 50 H 52 Q 48 50 48 46 V 24 Q 48 20 52 20 Z" stroke="#2a2418" stroke-width="4" stroke-linejoin="round"></path>
-  <path d="M 14 40 H 42 Q 46 40 46 44 V 66 Q 46 70 42 70 H 30 L 22 78 V 70 H 14 Q 10 70 10 66 V 44 Q 10 40 14 40 Z" fill="#3f5d2a" opacity="0.9"></path>
-  <ellipse cx="28" cy="55" rx="9" ry="4" fill="#fffaf0" opacity="0.85" transform="rotate(-25 28 55)"></ellipse>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="32" cy="32" r="31" fill="#f6ead0"/>
+<g transform="translate(22 28) rotate(-7) scale(0.99)">
+<path d="M-17-4Q-17-14-7-14H7Q17-14 17-4V2Q17 11 7 11H-1L-10 18L-9 11Q-17 11-17 3Z" fill="#31553b"/>
+<circle cx="-8" cy="-2" r="2.05" fill="#fff9e9"/>
+<circle cx="0" cy="-2" r="2.05" fill="#fff9e9"/>
+<circle cx="8" cy="-2" r="2.05" fill="#fff9e9"/>
+</g>
+<g transform="translate(43 38) rotate(6) scale(0.96)">
+<g transform="scale(-1 1)">
+<path d="M-17-4Q-17-14-7-14H7Q17-14 17-4V2Q17 11 7 11H-1L-10 18L-9 11Q-17 11-17 3Z" fill="#db6a3d"/>
+</g>
+<g transform="translate(0 4) rotate(37) scale(0.46)">
+<path d="M0 0Q-11-17 2-29Q13-11 0 0" fill="#fff9e9"/>
+</g>
+<g transform="translate(-1 4) rotate(-30) scale(0.34)">
+<path d="M0 0Q-11-17 2-29Q13-11 0 0" fill="#fff9e9"/>
+</g>
+</g>
 </svg>

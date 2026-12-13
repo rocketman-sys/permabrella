@@ -63,6 +63,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 [overflow-wrap:anywhere] sm:px-5 md:py-10">
       <PageHeroBar
+        subject="search"
         title="Search"
         subtitle="Find a nearby garden, a seed swap, a grant or a discussion. Try a place and an activity together."
       />
