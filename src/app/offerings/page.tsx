@@ -249,6 +249,9 @@ export default async function OfferingsPage({ searchParams }: { searchParams: Pr
           Open a listing to contact the person directly. Agree on any costs, collection and returns together.
           Share your street address privately.
         </p>
+        <Link href="/how-it-works#exchange" className={link}>
+          How to post, renew or close a listing
+        </Link>
         <div className="mt-5 rounded-lg bg-[#e6edd9] p-4">
           <h2 className="font-bold text-[var(--pb-ink)]">Invite your group to the Exchange</h2>
           <p className="mt-1">

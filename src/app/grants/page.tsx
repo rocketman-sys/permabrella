@@ -95,7 +95,7 @@ export default async function GrantsPage({
             href="/offerings"
             className="inline-flex rounded-lg border border-[var(--perm-border)] bg-[var(--perm-card)] px-4 py-3 text-sm font-medium text-[var(--perm-primary)] transition hover:border-[var(--perm-secondary)]/40 hover:shadow-sm"
           >
-            Offerings, Wants &amp; Exchange
+            Community Exchange
           </Link>
           <Link
             href="/submit"
