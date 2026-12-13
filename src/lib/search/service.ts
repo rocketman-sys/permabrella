@@ -1,15 +1,28 @@
-import { and, desc, eq, ilike, or, type SQL } from "drizzle-orm";
+import { and, desc, eq, inArray, type SQL } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { posts, threads, topics, users } from "@/lib/db/schema";
-import type { Region } from "@/lib/regions";
+import type { Area } from "./areas";
+import { availabilityRank, matchScore, postTextMatch, threadTextMatch, titleRelevance } from "./conditions";
 
 import { listingVisibility } from "@/lib/posts/visibility";
 import type { FreshnessPost } from "@/lib/posts/freshness";
-import { searchPostRegionVisibility } from "./region";
+import { searchPostRegionVisibility, threadArea } from "./region";
+
+import type { Section } from "./filters";
+
+const sectionTypes = {
+  groups: ["directory_entry"],
+  events: ["event"],
+  grants: ["grant"],
+  land: ["land_available", "land_wanted"],
+  exchange: ["offering", "wanted"],
+  news: ["news"],
+} as const;
 
 export type SearchFilters = {
+  section?: Section;
   query: string;
-  region?: Region;
+  region?: Area;
   topicSlug?: string;
 };
 
@@ -18,6 +31,7 @@ export type SearchPostRow = FreshnessPost & {
   type: typeof posts.$inferSelect.type;
   title: string;
   description: string;
+  locationDetail: string | null;
   region: typeof posts.$inferSelect.region;
   createdAt: Date;
 };
@@ -39,75 +53,84 @@ export type GlobalSearchResults = {
   threads: SearchThreadRow[];
 };
 
-function authorLabel(
-  displayName: string | null,
-  username: string | null
-): string | null {
+function authorLabel(displayName: string | null, username: string | null): string | null {
   if (displayName?.trim()) return displayName.trim();
   if (username?.trim()) return username.trim();
   return null;
 }
 
-export async function runGlobalSearch(
-  filters: SearchFilters
-): Promise<GlobalSearchResults> {
+export async function runGlobalSearch(filters: SearchFilters): Promise<GlobalSearchResults> {
   const q = filters.query.trim();
 
-  const like = `%${q}%`;
   const postConditions: SQL[] = [listingVisibility()];
   const threadConditions: SQL[] = [];
   if (q) {
-    postConditions.push(or(ilike(posts.title, like), ilike(posts.description, like), ilike(posts.locationDetail, like))!);
-    threadConditions.push(or(ilike(threads.title, like), ilike(threads.body, like))!);
+    postConditions.push(postTextMatch(q)!);
+    threadConditions.push(threadTextMatch(q)!);
   }
 
   if (filters.region) {
     postConditions.push(searchPostRegionVisibility(filters.region));
-    threadConditions.push(eq(threads.region, filters.region));
+    threadConditions.push(threadArea(filters.region));
   }
 
   if (filters.topicSlug) {
     threadConditions.push(eq(topics.slug, filters.topicSlug));
   }
 
+  const section = filters.section ?? "all";
+  if (section !== "all" && section !== "discussions")
+    postConditions.push(inArray(posts.type, [...sectionTypes[section]]));
+
   const [postRows, threadRows] = await Promise.all([
-    db
-      .select({
-        id: posts.id,
-        type: posts.type,
-        title: posts.title,
-        description: posts.description,
-        region: posts.region,
-        createdAt: posts.createdAt,
-        updatedAt: posts.updatedAt,
-        status: posts.status,
-        eventDate: posts.eventDate,
-        expiresAt: posts.expiresAt,
-        metadata: posts.metadata,
-      })
-      .from(posts)
-      .where(and(...postConditions))
-      .orderBy(desc(posts.createdAt))
-      .limit(40),
-    db
-      .select({
-        id: threads.id,
-        title: threads.title,
-        body: threads.body,
-        region: threads.region,
-        createdAt: threads.createdAt,
-        lastActivityAt: threads.lastActivityAt,
-        topicSlug: topics.slug,
-        topicName: topics.name,
-        displayName: users.displayName,
-        username: users.username,
-      })
-      .from(threads)
-      .innerJoin(topics, eq(threads.topicId, topics.id))
-      .innerJoin(users, eq(threads.authorId, users.id))
-      .where(and(...threadConditions))
-      .orderBy(desc(threads.lastActivityAt))
-      .limit(40),
+    section === "discussions"
+      ? []
+      : db
+          .select({
+            id: posts.id,
+            type: posts.type,
+            title: posts.title,
+            description: posts.description,
+            locationDetail: posts.locationDetail,
+            region: posts.region,
+            createdAt: posts.createdAt,
+            updatedAt: posts.updatedAt,
+            status: posts.status,
+            eventDate: posts.eventDate,
+            expiresAt: posts.expiresAt,
+            metadata: posts.metadata,
+          })
+          .from(posts)
+          .where(and(...postConditions))
+          .orderBy(
+            titleRelevance(posts.title, q),
+            matchScore(q),
+            availabilityRank,
+            desc(posts.updatedAt),
+            posts.id,
+          )
+          .limit(40),
+    section !== "all" && section !== "discussions"
+      ? []
+      : db
+          .select({
+            id: threads.id,
+            title: threads.title,
+            body: threads.body,
+            region: threads.region,
+            createdAt: threads.createdAt,
+            lastActivityAt: threads.lastActivityAt,
+            topicSlug: topics.slug,
+            topicName: topics.name,
+            displayName: users.displayName,
+            username: users.username,
+          })
+          .from(threads)
+          .innerJoin(topics, eq(threads.topicId, topics.id))
+          .innerJoin(users, eq(threads.authorId, users.id))
+          .where(and(...threadConditions))
+          .orderBy(matchScore(q, true), desc(threads.lastActivityAt), threads.id)
+          .limit(40),
   ]);
 
   return {

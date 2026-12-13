@@ -1,3 +1,4 @@
+import { ListingClicks } from "@/components/Engagement";
 import { SharedText } from "@/components/ui/SharedText";
 import Link from "next/link";
 import { canEditListing, safePublicUrl } from "@/lib/listing-edits/policy";
@@ -9,14 +10,8 @@ import { SITE_ORIGIN } from "@/lib/site";
 import { formatPosted } from "@/lib/posts/format";
 import type { PostWithAuthor } from "@/lib/posts/service";
 import { publicSourceUrls } from "@/lib/posts/verification";
-import { REGIONS } from "@/lib/regions";
+import { placeLabel } from "@/lib/search/areas";
 import { FOUNDING_PARTNER_LABEL, isFoundingPartner } from "@/lib/posts/featured-groups";
-
-function regionLabel(value: string | null): string | null {
-  if (!value) return null;
-  const r = REGIONS.find((x) => x.value === value);
-  return r?.label ?? value;
-}
 
 function telHref(phone: string): string {
   return `tel:${phone.trim().replace(/\s/g, "")}`;
@@ -54,13 +49,14 @@ export function PostDetail({
 
   return (
     <article className="min-w-0 [overflow-wrap:anywhere] rounded-2xl border border-[var(--perm-border)] bg-[var(--perm-card)] px-6 py-8 shadow-sm sm:px-10">
+      <ListingClicks />
       {isFoundingPartner(post) ? <p className="mb-3 text-sm font-semibold text-[var(--pb-accent-2)]">Featured group · {FOUNDING_PARTNER_LABEL}</p> : null}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <h1 className="text-2xl font-semibold text-[var(--perm-primary)] sm:text-3xl">
           {post.title}
         </h1>
-        {regionLabel(post.region) ? (
-          <Badge>{regionLabel(post.region)}</Badge>
+        {placeLabel(post) ? (
+          <Badge>{placeLabel(post)}</Badge>
         ) : null}
       </div>
 
@@ -104,7 +100,7 @@ export function PostDetail({
                 <dt className="shrink-0 font-medium text-[var(--perm-text)]">Phone</dt>
                 <dd>
                   <a
-                    href={telHref(post.contactPhone)}
+                    data-metric="contact" href={telHref(post.contactPhone)}
                     className="text-[var(--perm-secondary)] hover:underline"
                   >
                     {post.contactPhone}
@@ -117,7 +113,7 @@ export function PostDetail({
                 <dt className="shrink-0 font-medium text-[var(--perm-text)]">Email</dt>
                 <dd>
                   <a
-                    href={`mailto:${post.contactEmail.trim()}`}
+                    data-metric="contact" href={`mailto:${post.contactEmail.trim()}`}
                     className="break-all text-[var(--perm-secondary)] hover:underline"
                   >
                     {post.contactEmail}
@@ -141,7 +137,7 @@ export function PostDetail({
       <div className="mt-8 flex flex-wrap gap-3">
         {post.externalUrl ? (
           <a
-            href={post.externalUrl}
+            data-metric="website" href={post.externalUrl}
             target="_blank"
             rel="noopener noreferrer"
             className={btnPrimary}

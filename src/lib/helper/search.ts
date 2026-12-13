@@ -1,8 +1,8 @@
+import { restoration } from "../search/synonyms";
 import { searchTerms, type HelperCategory, type HelperInput } from './policy';
 
 // Related discovery terms, not claims that a funding program covers every topic.
 // AND between concepts/places; OR within a small, explicit synonym family.
-const restoration = ['regenerat', 'restor', 'reveget', 'conservation', 'biodiversity', 'habitat', 'riparian', 'landcare', 'bushcare', 'soil', 'sustainable agriculture'];
 const naturalLanguage = new Set('help need needs find looking seek seeking get getting current currently now today open funding funds fund money support opportunity opportunities project projects initiative initiatives apply applying application applications options option'.split(' '));
 
 export function listingSearchPlan(input: HelperInput): { category: HelperCategory; groups: string[][] } {

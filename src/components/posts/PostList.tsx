@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { PostWithAuthor } from "@/lib/posts/service";
-import { REGIONS, type Region } from "@/lib/regions";
+import { areas, type Area } from "@/lib/search/areas";
 import { PostCard } from "./PostCard";
 
 type BasePath = "/events" | "/directory" | "/grants" | "/news" | "/offerings" | "/land-connect";
@@ -16,12 +16,12 @@ const emptyCopy: Record<BasePath, { title: string; body: string; action: string 
 export function PostList({ items, basePath, region, view = "current" }: {
   items: PostWithAuthor[];
   basePath: BasePath;
-  region?: Region;
+  region?: Area;
   view?: "current" | "past";
 }) {
   if (!items.length) {
     const copy = emptyCopy[basePath];
-    const area = REGIONS.find((r) => r.value === region)?.label;
+    const area = areas.find((r) => r.value === region)?.label;
     return <div className="rounded-xl border border-dashed border-[var(--pb-line)] bg-[var(--pb-surface)] p-6 sm:p-8">
       <h2 className="text-xl font-semibold">{view === "past" ? "No past listings to show" : area ? `No matching listings in ${area}` : copy.title}</h2>
       <p className="mt-3 max-w-2xl text-base leading-relaxed text-[var(--pb-ink-soft)]">{view === "past" ? "Past events and listings with a closed round or an expired deadline appear here." : area ? "Try all regions to find nearby connections, or share an opportunity for your area." : copy.body}</p>

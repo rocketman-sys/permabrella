@@ -18,7 +18,7 @@ export function Footer() {
         <div>
           <p className="text-base font-medium text-[var(--perm-text)] md:text-sm">Explore</p>
           <ul className="mt-2 space-y-1.5 text-base text-[var(--perm-text-secondary)] md:text-sm md:space-y-1">
-            <li><Link href="/helper" className="hover:text-[var(--perm-secondary)]">PermaBrella Helper</Link></li>
+            <li><Link href="/search" className="hover:text-[var(--perm-secondary)]">Search PermaBrella</Link></li>
             <li><Link href="/directory" className="hover:text-[var(--perm-secondary)]">Community groups</Link></li>
             <li>
               <Link
@@ -52,11 +52,6 @@ export function Footer() {
             <li>
               <Link href="/grants" className="hover:text-[var(--perm-secondary)]">
                 Community grants
-              </Link>
-            </li>
-            <li>
-              <Link href="/news" className="hover:text-[var(--perm-secondary)]">
-                News and updates
               </Link>
             </li>
             <li>

@@ -1,28 +1,102 @@
 import Link from "next/link";
-import { PostCard } from "@/components/posts/PostCard";
 import { listRecentForFeed } from "@/lib/posts/service";
 import { REGIONS, type Region } from "@/lib/regions";
+import { placeLabel } from "@/lib/search/areas";
+import { listingFreshness } from "@/lib/posts/freshness";
 
-export async function FeedTimeline({ region }: { region?: Region }) {
+export async function FeedTimeline({ region, featured }: { region?: Region; featured: React.ReactNode }) {
   const { events, opportunities, funding } = await listRecentForFeed({ region });
   const area = REGIONS.find((r) => r.value === region)?.label;
-  const localHref = (path: string) => region ? `${path}?region=${region}` : path;
-  const connections = [...events, ...opportunities, ...funding];
+  const localHref = (path: string) => (region ? `${path}?region=${region}` : path);
+  const link =
+    "inline-flex min-h-11 items-center font-semibold text-sm underline underline-offset-4 text-[var(--pb-accent-2)]";
+  const cards = (items: typeof events) => (
+    <ul className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      {items.map(({ post }) => {
+        const status = listingFreshness(post);
+        const path =
+          post.type === "event"
+            ? "events"
+            : post.type === "grant"
+              ? "grants"
+              : post.type.startsWith("land_")
+                ? "land-connect"
+                : "offerings";
+        return (
+          <li key={post.id}>
+            <Link
+              href={`/${path}/${post.id}`}
+              className="block h-full rounded-xl border border-[var(--pb-line)] bg-[var(--pb-surface)] p-4 hover:border-[var(--pb-accent-2)]"
+            >
+              <p className="text-xs font-semibold text-[var(--pb-accent-2)]">
+                {[
+                  post.type === "event"
+                    ? status.note
+                    : post.type === "grant"
+                      ? "Grant closing soon"
+                      : post.type === "wanted"
+                        ? "Wanted"
+                        : path === "land-connect"
+                          ? "Land"
+                          : "Offered",
+                  placeLabel(post),
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+              <h3 className="mt-1 font-bold leading-snug">{post.title}</h3>
+              {post.type === "grant" && <p className="mt-1 text-sm">{status.note}</p>}
+              {post.type === "event" && Boolean(post.metadata.verificationNote) && (
+                <p className="mt-1 text-xs text-[#72510c]">Check details with the organiser</p>
+              )}
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
   return (
-    <section aria-labelledby="connections-heading" className="space-y-7">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div><h2 id="connections-heading" className="pb-display text-2xl">Local connections{area ? ` in ${area}` : ""}</h2><p className="mt-1 text-sm text-[var(--pb-ink-soft)]">Coming up locally, grants closing soon and ways to lend a hand. Check listing details before making plans.</p></div>
-        {region ? <Link href="/" className="py-3 text-sm text-[var(--pb-accent-2)] underline">Show all regions</Link> : null}
-      </div>
-      {connections.length > 0 ? <ul className="grid gap-3 sm:grid-cols-2">{connections.map((item) => (
-        <li key={item.post.id}><PostCard compact item={item} href={`${item.post.type === "event" ? "/events" : item.post.type === "grant" ? "/grants" : item.post.type.startsWith("land_") ? "/land-connect" : "/offerings"}/${item.post.id}`} /></li>
-      ))}</ul> : null}
-      <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm font-semibold text-[var(--pb-accent-2)]">
-        <Link href={localHref("/events")} className="inline-flex min-h-11 items-center underline underline-offset-4">All events</Link>
-        <Link href={`${localHref("/grants")}#closing-soon`} className="inline-flex min-h-11 items-center underline underline-offset-4">Grants closing soon</Link>
-        <Link href={localHref("/offerings")} className="inline-flex min-h-11 items-center underline underline-offset-4">Give, swap or ask</Link>
-      </div>
-      {events.length === 0 ? <p className="rounded-lg border border-[var(--pb-line)] bg-[var(--pb-surface)] px-4 py-3 text-sm text-[var(--pb-ink-soft)]">No upcoming events listed{area ? ` in ${area}` : ""} yet. Hosting a workshop or working bee? <Link href="/events/new" className="font-semibold text-[var(--pb-accent-2)] underline">Add your event</Link>.</p> : null}
-    </section>
+    <>
+      <section aria-labelledby="connections-heading">
+        <div className="flex flex-wrap items-center justify-between gap-x-4">
+          <h2 id="connections-heading" className="pb-display text-2xl">
+            What’s on this week{area ? ` in ${area}` : ""}
+          </h2>
+          <Link href={localHref("/events")} className={link}>
+            All events
+          </Link>
+        </div>
+        {events.length ? (
+          cards(events)
+        ) : (
+          <p>
+            No dates listed for the next seven days.{" "}
+            <Link href="/events/new" className={link}>
+              Share an event
+            </Link>
+          </p>
+        )}
+        {region && (
+          <Link href="/" className={link}>
+            Show all regions
+          </Link>
+        )}
+      </section>
+      {featured}
+      <section aria-labelledby="opportunities-heading" className="mt-5">
+        <h2 id="opportunities-heading" className="pb-display text-2xl">
+          Local opportunities
+        </h2>
+        {cards([...opportunities, ...funding])}
+        <div className="flex flex-wrap gap-x-5">
+          <Link href={localHref("/offerings")} className={link}>
+            Give, swap or ask
+          </Link>
+          <Link href={`${localHref("/grants")}#closing-soon`} className={link}>
+            Grants closing soon
+          </Link>
+        </div>
+      </section>
+    </>
   );
 }

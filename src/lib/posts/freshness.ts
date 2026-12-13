@@ -1,9 +1,10 @@
 import type { posts } from "@/lib/db/schema";
 import { formatEventWhen, formatPosted } from "./format";
+import { eventKind } from "./event-dates";
 import { sydneyDayStart } from "./dates";
 
 export type FreshnessPost = Pick<typeof posts.$inferSelect,
-  "type" | "status" | "eventDate" | "expiresAt" | "createdAt" | "updatedAt" | "metadata">;
+  "type" | "status" | "eventDate" | "expiresAt" | "createdAt" | "updatedAt" | "metadata"> & { title?: string; description?: string };
 
 export function isPastListing(post: FreshnessPost, now = new Date()): boolean {
   return post.status === "expired" ||
@@ -18,6 +19,13 @@ export function listingFreshness(post: FreshnessPost, now = new Date()) {
   if (past) return { label: post.type === "event" ? "Past event" : post.type === "grant" ? "Closed round" : "Expired listing", note: "Kept for reference. Check with the organiser for any new opportunity.", tone: "muted" as const };
   if (typeof post.metadata.advertisedStartDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(post.metadata.advertisedStartDate) && post.metadata.advertisedStartDate < now.toLocaleDateString("en-CA", {timeZone:"Australia/Sydney"})) return { label: "Advertised start date passed", note: "This is a dated advertisement. Ask the advertiser whether any positions remain available.", tone: "amber" as const };
   if (typeof post.metadata.seasonEnd === "string" && post.metadata.seasonEnd < now.toLocaleDateString("en-CA", {timeZone:"Australia/Sydney"})) return { label: "Past CSA season", note: "The recorded season has ended. Check the grower for future enrolment.", tone: "muted" as const };
+  if (post.type === "event" && !post.eventDate) {
+    switch(eventKind(post)) {
+      case "recording": return { label: "Recording", note: "Watch online anytime.", tone: "muted" as const };
+      case "nursery": return { label: "Nursery", note: "Check current opening hours before visiting.", tone: "amber" as const };
+      case "regular": return { label: "Regular gathering", note: "Check the next date with the organiser.", tone: "amber" as const };
+    }
+  }
   if (typeof post.metadata.listingLabel === "string" && post.metadata.listingLabel.trim()) return { label: post.metadata.listingLabel, note: "", tone: "muted" as const };
   if (post.type === "event") return post.eventDate
     ? post.metadata.eventTimeConfirmed === false

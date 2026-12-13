@@ -7,7 +7,7 @@ import { PostList } from "@/components/posts/PostList";
 import { GrantsClosingSoon } from "@/components/posts/GrantsClosingSoon";
 import { ConservationSupport } from "@/components/posts/ConservationSupport";
 import { listGrantsClosingSoon, listPostsByType } from "@/lib/posts/service";
-import { parseRegionParam } from "@/lib/regions";
+import { parseArea } from "@/lib/search/areas";
 import { matchesGrantFilters, parseGrantFilters } from "@/lib/posts/grant-filters";
 
 export const metadata = pageMetadata({
@@ -22,7 +22,7 @@ export default async function GrantsPage({
   searchParams: Promise<{ region?: string | string[]; view?: string | string[]; applicant?: string | string[]; funding?: string | string[] }>;
 }) {
   const [session, query] = await Promise.all([auth(), searchParams]);
-  const region = parseRegionParam(typeof query.region === "string" ? query.region : null);
+  const region = parseArea(typeof query.region === "string" ? query.region : null);
   const filters = parseGrantFilters(query);
   const filtered = Boolean(region) || filters.applicant !== "all" || filters.funding !== "all";
   const view = filters.funding === "closed" ? "past" : "current";

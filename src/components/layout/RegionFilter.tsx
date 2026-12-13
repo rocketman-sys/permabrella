@@ -1,10 +1,11 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
+import { areas } from "@/lib/search/areas";
 import { REGIONS } from "@/lib/regions";
 import { Select } from "@/components/ui/Select";
 
-export function RegionFilter({ id }: { id?: string }) {
+export function RegionFilter({ id, townsOnly = false }: { id?: string; townsOnly?: boolean }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const value = searchParams.get("region") ?? "";
@@ -24,7 +25,7 @@ export function RegionFilter({ id }: { id?: string }) {
       }}
     >
       <option value="">All regions</option>
-      {REGIONS.map((r) => (
+      {(townsOnly ? REGIONS : areas).map((r) => (
         <option key={r.value} value={r.value}>
           {r.label}
         </option>

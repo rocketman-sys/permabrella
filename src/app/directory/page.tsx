@@ -1,3 +1,4 @@
+import { SearchCount } from "@/components/Engagement";
 import { pageMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { PostList } from "@/components/posts/PostList";
@@ -5,7 +6,7 @@ import { PageHeroBar } from "@/components/layout/PageHeroBar";
 import { GroupSearchForm } from "@/components/search/GroupSearchForm";
 import { DirectoryPagination, directoryPageUrl } from "@/components/search/DirectoryPagination";
 import { DIRECTORY_PAGE_SIZE, listDirectoryPage, type PostWithAuthor } from "@/lib/posts/service";
-import { parseRegionParam } from "@/lib/regions";
+import { parseArea } from "@/lib/search/areas";
 import { firstParam, normalizeSearchQuery, type SearchParam } from "@/lib/search/filters";
 
 export const metadata = pageMetadata({
@@ -20,7 +21,7 @@ export default async function DirectoryPage({
   searchParams: Promise<{ region?: SearchParam; q?: SearchParam; page?: SearchParam }>;
 }) {
   const { region: regionQ, q, page: pageQ } = await searchParams;
-  const region = parseRegionParam(firstParam(regionQ));
+  const region = parseArea(firstParam(regionQ));
   const query = normalizeSearchQuery(q);
   const pageParam = firstParam(pageQ);
   const parsedPage = /^\d+$/.test(pageParam) ? Number(pageParam) : 1;
@@ -55,6 +56,7 @@ export default async function DirectoryPage({
       />
 
       <div className="mt-6">
+        {!loadFailed && page===1 && (query || region) && <SearchCount key={JSON.stringify([query,region])} empty={!total} />}
         <GroupSearchForm key={`${query}:${region ?? ""}`} query={query} region={region ?? ""} />
         <div id="group-results" className="mt-3 scroll-mt-4 flex flex-wrap items-center justify-between gap-x-5 gap-y-2 text-sm">
           {!loadFailed ? <p role="status">{total ? `Showing ${(page - 1) * DIRECTORY_PAGE_SIZE + 1}–${(page - 1) * DIRECTORY_PAGE_SIZE + items.length} of ${total}` : "0"} group{total === 1 ? "" : "s"}{query ? <> matching <strong>“{query}”</strong></> : ""}</p> : null}

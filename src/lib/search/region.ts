@@ -1,12 +1,36 @@
-import { and, eq, or } from "drizzle-orm";
-import { posts } from "@/lib/db/schema";
-import { grantRegionVisibility } from "@/lib/posts/grants";
-import type { Region } from "@/lib/regions";
+import { and, eq, inArray, isNull, ne, or, sql } from "drizzle-orm";
+import { posts, threads } from "@/lib/db/schema";
+import { REGIONS } from "@/lib/regions";
+import { districts, onlinePattern, regionalPattern, townsIn, type Area } from "./areas";
 
-/** Grants may serve a town even when their provider is based elsewhere. */
-export function searchPostRegionVisibility(region: Region) {
+export function threadArea(area: Area) {
+  return inArray(threads.region, [...townsIn(area)]);
+}
+
+export function searchPostRegionVisibility(area: Area) {
+  const district = districts.find((d) => d.value === area);
+  const towns = [...townsIn(area)];
+  const matches = (pattern: string) => sql`${posts.locationDetail} ~* ${"\\m(" + pattern + ")\\M"}`;
+  const grant = eq(posts.type, "grant");
+  // Eligibility comes from the grant record, never from the provider's street address.
+  const broad = and(
+    grant,
+    sql`${posts.metadata}->'eligibleRegions' @> ${JSON.stringify(REGIONS.filter((r) => r.value !== "other").map((r) => r.value))}::jsonb`,
+  );
+  if (area === "online") return matches(onlinePattern);
+  if (area === "regional") return or(broad, and(ne(posts.type, "grant"), matches(regionalPattern)))!;
   return or(
-    eq(posts.region, region),
-    and(eq(posts.type, "grant"), grantRegionVisibility(region)),
+    inArray(posts.region, towns),
+    ...towns.map((town) =>
+      and(grant, sql`${posts.metadata}->'eligibleRegions' @> ${JSON.stringify([town])}::jsonb`),
+    ),
+    area === "clarence_valley" ? broad : undefined,
+    district
+      ? and(
+          ne(posts.type, "grant"),
+          or(eq(posts.region, "other"), isNull(posts.region)),
+          matches(district.places),
+        )
+      : undefined,
   )!;
 }

@@ -1,8 +1,8 @@
 import Link from "next/link";
-import type { Region } from "@/lib/regions";
+import type { Area } from "@/lib/search/areas";
 import type { EventStyle } from "@/lib/posts/event-styles";
 
-export function ListingViewFilter({ basePath, view, region, style }: { basePath: string; view: "current" | "past"; region?: Region; style?: EventStyle | null }) {
+export function ListingViewFilter({ basePath, view, region, style }: { basePath: string; view: "current" | "past"; region?: Area; style?: EventStyle | null }) {
   return <nav aria-label="Listing availability" className="mt-5 flex flex-wrap gap-2">{(["current", "past"] as const).map((value) => {
     const query = new URLSearchParams();
     if (region) query.set("region", region);

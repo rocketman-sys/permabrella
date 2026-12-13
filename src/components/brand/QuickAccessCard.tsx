@@ -21,7 +21,7 @@ export function QuickAccessCard({
     <Link
       href={href}
       className={cn(
-        "group flex items-start gap-4 rounded-lg border border-[var(--pb-line)] bg-[var(--pb-surface)] p-4 shadow-[var(--pb-shadow-card)] transition",
+        "group flex flex-col items-center gap-1 text-center sm:flex-row sm:items-start sm:gap-4 sm:text-left rounded-lg border border-[var(--pb-line)] bg-[var(--pb-surface)] p-2 sm:p-4 shadow-[var(--pb-shadow-card)] transition",
         "hover:-translate-y-px hover:border-[var(--pb-primary)] hover:shadow-[var(--pb-shadow-card-hover)]"
       )}
     >
@@ -41,10 +41,10 @@ export function QuickAccessCard({
       <div>{tag ? (
         <p className="pb-tag mb-1 text-[var(--pb-accent-2)]">{tag}</p>
       ) : null}
-      <h3 className="text-lg font-bold leading-snug tracking-tight text-[var(--pb-ink)] md:text-base">
+      <h3 className="text-sm font-bold leading-snug tracking-tight text-[var(--pb-ink)] md:text-base">
         {title}
       </h3>
-      <p className="mt-1 text-sm leading-relaxed text-[var(--pb-ink-soft)]">
+      <p className="mt-1 hidden text-sm sm:block leading-relaxed text-[var(--pb-ink-soft)]">
         {description}
       </p>
       </div>

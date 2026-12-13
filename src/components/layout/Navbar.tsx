@@ -13,7 +13,7 @@ const navLinks = [
   { href: "/directory", label: "Groups" },
   { href: "/grants", label: "Grants" },
   { href: "/community", label: "Discuss" },
-  { href: "/helper", label: "Helper" },
+  { href: "/search", label: "Search" },
 ];
 
 const linkPrimary =
@@ -35,13 +35,13 @@ export async function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--pb-line)] bg-[var(--pb-surface)]/95 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2 sm:gap-3 sm:px-4 sm:py-2.5">
         <Link
           href="/"
           aria-label="PermaBrella home"
           className="inline-flex shrink-0 items-center text-[var(--pb-ink)]"
         >
-          <BrandLogo />
+          <BrandLogo className="w-28 sm:w-36" />
         </Link>
         <nav aria-label="Main navigation" className="hidden items-center gap-3 text-sm font-semibold xl:flex">
           <ActiveNavLinks links={navLinks} />
@@ -77,6 +77,11 @@ export async function Navbar() {
             </>
           )}
         </div>
+        <Link href="/search" aria-label="Search PermaBrella" className="ml-auto grid size-11 shrink-0 place-items-center rounded-full text-[var(--pb-accent-2)] hover:bg-[var(--pb-bg)] xl:hidden">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <circle cx="10" cy="10" r="7" /><path d="m15 15 6 6" />
+          </svg>
+        </Link>
         <MobileMenu links={navLinks} account={account} />
       </div>
     </header>

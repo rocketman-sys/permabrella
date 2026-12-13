@@ -1,7 +1,7 @@
 import Form from "next/form";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
-import { REGIONS } from "@/lib/regions";
+import { areas } from "@/lib/search/areas";
 import { SEARCH_QUERY_LIMIT } from "@/lib/search/filters";
 import { SearchSubmit } from "./SearchSubmit";
 
@@ -18,7 +18,7 @@ export function GroupSearchForm({ query, region }: { query: string; region: stri
         <label htmlFor="directory-region" className="mb-1 block text-sm font-medium">Region</label>
         <Select id="directory-region" name="region" defaultValue={region} className="min-h-11">
           <option value="">All regions</option>
-          {REGIONS.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
+          {areas.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
         </Select>
       </div>
       <SearchSubmit label="Search groups" />

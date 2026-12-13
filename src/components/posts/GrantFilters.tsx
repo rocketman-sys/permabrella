@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { REGIONS, type Region } from "@/lib/regions";
+import { areas, type Area } from "@/lib/search/areas";
 import { APPLICANT_OPTIONS, FUNDING_OPTIONS, type ApplicantFilter, type FundingFilter } from "@/lib/posts/grant-filters";
 
 export function GrantFilters({ region, applicant, funding, filtered }: {
-  region?: Region; applicant: ApplicantFilter; funding: FundingFilter; filtered: boolean;
+  region?: Area; applicant: ApplicantFilter; funding: FundingFilter; filtered: boolean;
 }) {
   const fields = [
-    { name: "region", label: "Region", value: region ?? "", options: [{ value: "", label: "All regions" }, ...REGIONS] },
+    { name: "region", label: "Region", value: region ?? "", options: [{ value: "", label: "All regions" }, ...areas] },
     { name: "applicant", label: "Who can apply", value: applicant, options: APPLICANT_OPTIONS },
     { name: "funding", label: "Funding status", value: funding, options: FUNDING_OPTIONS },
   ];
