@@ -1,5 +1,7 @@
 import {
   pgTable,
+  check,
+  date,
   primaryKey,
   uuid,
   text,
@@ -12,6 +14,7 @@ import {
   uniqueIndex,
   index,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 
 export const userRoleEnum = pgEnum("user_role", [
@@ -253,3 +256,13 @@ export const networkEnquiryLimits = pgTable("network_enquiry_limits", {
   attempts: integer("attempts").notNull(),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
 });
+
+export const engagementDaily = pgTable("engagement_daily", {
+  day: date("day").notNull(),
+  metric: varchar("metric", {length:24}).notNull(),
+  total: integer("total").notNull().default(1),
+}, t => [
+  primaryKey({columns:[t.day, t.metric]}),
+  check("engagement_daily_metric_check", sql`${t.metric} in ('search_hit','search_empty','contact','website','calendar')`),
+  check("engagement_daily_total_check", sql`${t.total} > 0`),
+]);

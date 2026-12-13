@@ -1,79 +1,152 @@
-import { ListingViewFilter } from "@/components/posts/ListingViewFilter";
+import { eventKind, eventPeriods } from "@/lib/posts/event-dates";
+import { Select } from "@/components/ui/Select";
 import { pageMetadata } from "@/lib/metadata";
 import Link from "next/link";
-import { Suspense } from "react";
 import { PostList } from "@/components/posts/PostList";
 import { PageHeroBar } from "@/components/layout/PageHeroBar";
-import { RegionFilter } from "@/components/layout/RegionFilter";
 import { EVENT_STYLES, eventStyle, eventStyleLabel, parseEventStyle } from "@/lib/posts/event-styles";
 import { listPostsByType } from "@/lib/posts/service";
-import { parseRegionParam, type Region } from "@/lib/regions";
-
-function eventsHref(region: Region | null | undefined, view: "current" | "past", style: string | null) {
-  const query = new URLSearchParams();
-  if (region) query.set("region", region);
-  if (view === "past") query.set("view", "past");
-  if (style) query.set("style", style);
-  const text = query.toString();
-  return text ? `/events?${text}` : "/events";
-}
+import { areas, parseArea } from "@/lib/search/areas";
 
 export const metadata = pageMetadata({
   title: "Events & workshops | PermaBrella",
-  description: "Workshops, skill shares and working bees across the Northern Rivers. Find a gathering and check how to join.",
+  description:
+    "Workshops, skill shares and working bees across the Northern Rivers. Find a gathering and check how to join.",
   path: "/events",
 });
 
 export default async function EventsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ region?: string; view?: string; style?: string }>;
+  searchParams: Promise<{ region?: string; view?: string; style?: string; when?: string }>;
 }) {
-  const { region: regionQ, view: viewQ, style: styleQ } = await searchParams;
-  const region = parseRegionParam(regionQ ?? null);
-  const view = viewQ === "past" ? "past" : "current";
-  const style = parseEventStyle(styleQ);
-  const listed = await listPostsByType({ type: "event", region, view, limit: 100 });
+  const params = await searchParams;
+  const region = parseArea(params.region);
+  const style = parseEventStyle(params.style);
+  const view = params.view === "past" ? "past" : "current";
+  const period = view === "past" ? undefined : eventPeriods.find((p) => p.value === params.when)?.value;
+  const listed = await listPostsByType({ type: "event", region, view, period, limit: 100 });
   const items = style ? listed.filter(({ post }) => eventStyle(post) === style) : listed;
+  const dated = items.filter(({ post }) => eventKind(post) === "dated");
+  const groups = [
+    { title: view === "past" ? "Past events" : "Upcoming events", items: dated },
+    {
+      title: "Regular gatherings & dates to confirm",
+      items: items.filter(({ post }) => ["regular", "undated"].includes(eventKind(post))),
+    },
+    {
+      title: "Ongoing listings & recordings",
+      items: items.filter(({ post }) => ["nursery", "recording"].includes(eventKind(post))),
+    },
+  ];
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10">
+    <div className="mx-auto max-w-5xl px-4 py-6 sm:py-10">
       <PageHeroBar
         title="Events & workshops"
         iconSrc="/brand/icon-events.svg"
-        subtitle="Workshops, skill shares and working bees across the Northern Rivers. Check each listing for its date and how to join."
+        subtitle="Find a market, skill share or working bee. All dates use NSW time."
         actions={
           <Link
             href="/events/new"
-            className="inline-flex rounded-lg bg-[var(--perm-primary)] px-4 py-2 text-sm font-medium text-white hover:opacity-95"
+            className="inline-flex min-h-11 items-center rounded-lg bg-[var(--perm-primary)] px-4 text-sm font-semibold text-white"
           >
             Add an event
           </Link>
         }
       />
-
-      <nav aria-label="Event style" className="mt-8 flex flex-wrap gap-2">
-        <Link href={eventsHref(region, view, null)} aria-current={style ? undefined : "page"} className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pb-primary)] ${style ? "border-[var(--pb-line)] bg-[var(--pb-surface)]" : "border-[var(--pb-accent-2)] bg-[var(--pb-accent-2)] text-white"}`}>All events</Link>
-        {EVENT_STYLES.map((item) => <Link key={item.id} href={eventsHref(region, view, item.id)} aria-current={style === item.id ? "page" : undefined} className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pb-primary)] ${style === item.id ? "border-[var(--pb-accent-2)] bg-[var(--pb-accent-2)] text-white" : "border-[var(--pb-line)] bg-[var(--pb-surface)]"}`}>{item.label}</Link>)}
-      </nav>
-
-      <div className="mt-5 flex max-w-xs flex-col gap-1">
-        <label htmlFor="events-region" className="text-sm font-medium text-[var(--perm-text)]">
-          Region
+      <form
+        key={JSON.stringify([region, style, view, period])}
+        action="/events#event-results"
+        aria-label="Filter events"
+        className="mt-5 grid grid-cols-2 items-end gap-3 rounded-xl border border-[var(--pb-line)] bg-[var(--pb-surface)] p-4 text-sm font-semibold sm:grid-cols-[1fr_1fr_1fr_auto]"
+      >
+        <label className="min-w-0">
+          When
+          <Select name="when" defaultValue={period ?? ""} className="mt-1 font-normal">
+            <option value="">All dates</option>
+            {eventPeriods.map((p) => (
+              <option key={p.value} value={p.value}>
+                {p.label}
+              </option>
+            ))}
+          </Select>
         </label>
-        <Suspense fallback={<div className="h-10 rounded-lg bg-[var(--perm-card)] ring-1 ring-[var(--perm-border)]" />}>
-          <RegionFilter id="events-region" />
-        </Suspense>
-      </div>
-
-      <ListingViewFilter basePath="/events" view={view} region={region} style={style} />
-      <div className="mt-5">
-        {style && !items.length ? <div className="rounded-xl border border-dashed border-[var(--pb-line)] bg-[var(--pb-surface)] p-6">
-          <h2 className="text-xl font-semibold">No {eventStyleLabel(style).toLowerCase()} in this selection</h2>
-          <p className="mt-3 max-w-2xl text-base leading-relaxed text-[var(--pb-ink-soft)]">Try another style, or show every event.</p>
-          <Link href={eventsHref(region, view, null)} className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-[var(--pb-accent-2)] underline">Show all events</Link>
-        </div> : <PostList items={items} basePath="/events" region={region} view={view} />}
-      </div>
+        <label className="min-w-0">
+          Region
+          <Select name="region" defaultValue={region ?? ""} className="mt-1 font-normal">
+            <option value="">All regions</option>
+            {areas.map((a) => (
+              <option key={a.value} value={a.value}>
+                {a.label}
+              </option>
+            ))}
+          </Select>
+        </label>
+        <label className="col-span-2 min-w-0 min-[480px]:col-span-1">
+          Event type
+          <Select name="style" defaultValue={style ?? ""} className="mt-1 font-normal">
+            <option value="">All types</option>
+            {EVENT_STYLES.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.label}
+              </option>
+            ))}
+          </Select>
+        </label>
+        <button
+          type="submit"
+          className="col-span-2 min-h-11 min-[480px]:col-span-1 rounded-lg bg-[var(--pb-accent-2)] px-3 text-white"
+        >
+          {view === "past" ? "Find upcoming" : "Apply filters"}
+        </button>
+      </form>
+      <section id="event-results" className="scroll-mt-24">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 text-sm">
+          <p role="status">
+            {view === "past" ? "Past" : (eventPeriods.find((p) => p.value === period)?.label ?? "All dates")}
+            {style && ` · ${eventStyleLabel(style)}`}
+            {region && ` · ${areas.find((a) => a.value === region)?.label}`} · {dated.length} dated{" "}
+            {dated.length === 1 ? "event" : "events"}
+          </p>
+          <div className="flex gap-4 font-semibold text-[var(--pb-accent-2)] underline">
+            {(region || style || period || view === "past") && (
+              <Link href="/events" className="inline-flex min-h-11 items-center">
+                Clear filters
+              </Link>
+            )}
+            <Link
+              href={`/events?${new URLSearchParams({ ...(view === "past" ? {} : { view: "past" }), ...(region ? { region } : {}), ...(style ? { style } : {}) })}`}
+              className="inline-flex min-h-11 items-center"
+            >
+              {view === "past" ? "Upcoming" : "Past events"}
+            </Link>
+          </div>
+        </div>
+        {groups.map(
+          (group) =>
+            group.items.length > 0 && (
+              <section key={group.title} className="mb-7">
+                <h2 className="pb-display mb-3 text-xl">{group.title}</h2>
+                <PostList items={group.items} basePath="/events" region={region} view={view} />
+              </section>
+            ),
+        )}
+        {!items.length && (
+          <div className="rounded-xl border border-dashed border-[var(--pb-line)] bg-[var(--pb-surface)] p-5">
+            <h2 className="pb-display text-xl">No events match this selection</h2>
+            <p className="mt-2">Try another date or region. Hosting something locally?</p>
+            <div className="flex flex-wrap gap-x-5 font-semibold text-[var(--pb-accent-2)] underline">
+              <Link className="py-3" href="/events">
+                See all upcoming events
+              </Link>
+              <Link className="py-3" href="/events/new">
+                Share an event
+              </Link>
+            </div>
+          </div>
+        )}
+      </section>
     </div>
   );
 }

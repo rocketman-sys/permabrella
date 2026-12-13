@@ -56,7 +56,7 @@ export default async function TopicThreadsPage({
           Region
         </label>
         <Suspense fallback={<div className="h-10 rounded-lg bg-[var(--perm-card)] ring-1 ring-[var(--perm-border)]" />}>
-          <RegionFilter id="topic-region" />
+          <RegionFilter townsOnly id="topic-region" />
         </Suspense>
       </div>
 

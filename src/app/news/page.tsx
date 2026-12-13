@@ -5,7 +5,7 @@ import { PostList } from "@/components/posts/PostList";
 import { PageHeroBar } from "@/components/layout/PageHeroBar";
 import { RegionFilter } from "@/components/layout/RegionFilter";
 import { listNewsPostsSafe } from "@/lib/posts/service";
-import { parseRegionParam } from "@/lib/regions";
+import { parseArea } from "@/lib/search/areas";
 
 export const metadata = pageMetadata({
   title: "Community news | PermaBrella",
@@ -19,7 +19,7 @@ export default async function NewsPage({
   searchParams: Promise<{ region?: string }>;
 }) {
   const { region: regionQ } = await searchParams;
-  const region = parseRegionParam(regionQ ?? null);
+  const region = parseArea(regionQ ?? null);
   const items = await listNewsPostsSafe({ region, limit: 60 });
 
   return (

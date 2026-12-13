@@ -6,7 +6,7 @@ import { PageHeroBar } from "@/components/layout/PageHeroBar";
 import { PostList } from "@/components/posts/PostList";
 import { RegionFilter } from "@/components/layout/RegionFilter";
 import { listPostsByTypes } from "@/lib/posts/service";
-import { parseRegionParam } from "@/lib/regions";
+import { parseArea } from "@/lib/search/areas";
 
 export const metadata = pageMetadata({
   title: "Give, swap or ask | PermaBrella",
@@ -20,7 +20,7 @@ export default async function OfferingsPage({
   searchParams: Promise<{ region?: string; view?: string }>;
 }) {
   const { region: regionQ, view: viewQ } = await searchParams;
-  const region = parseRegionParam(regionQ ?? null);
+  const region = parseArea(regionQ ?? null);
   const view = viewQ === "past" ? "past" : "current";
   const items = await listPostsByTypes({
     types: ["offering", "wanted"],

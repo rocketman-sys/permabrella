@@ -1,11 +1,14 @@
-import { and, count, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray, isNotNull, lt, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { posts, threads, users } from "@/lib/db/schema";
 
+import { eventWindow, type EventPeriod } from "./event-dates";
 import { listingVisibility } from "./visibility";
-import { grantRegionVisibility, grantsClosingSoonVisibility } from "./grants";
+import type { Area } from "@/lib/search/areas";
+import { searchPostRegionVisibility } from "@/lib/search/region";
+import { grantsClosingSoonVisibility } from "./grants";
 import { ROOTS_RIVERS_GROUP_ID } from "./featured-groups";
-import { postTextMatch, titleRelevance } from "@/lib/search/conditions";
+import { availabilityRank, matchScore, postTextMatch, titleRelevance } from "@/lib/search/conditions";
 import { normalizeSearchQuery } from "@/lib/search/filters";
 import { isHomepageOpportunity } from "./home-feed";
 
@@ -30,7 +33,8 @@ function authorLabel(
 
 type PostListFilters = {
   type: PostType;
-  region?: Region | null;
+  period?: EventPeriod;
+  region?: Area | null;
   view?: "current" | "past";
   query?: string;
 };
@@ -41,9 +45,11 @@ function postListConditions(options: PostListFilters) {
   const textMatch = postTextMatch(query);
   if (textMatch) conditions.push(textMatch);
   if (options.region) {
-    conditions.push(options.type === "grant"
-      ? grantRegionVisibility(options.region)
-      : eq(posts.region, options.region));
+    conditions.push(searchPostRegionVisibility(options.region));
+  }
+  if (options.type === "event" && options.period) {
+    const {from, until} = eventWindow(options.period);
+    conditions.push(gte(posts.eventDate, from), lt(posts.eventDate, until));
   }
   return and(...conditions);
 }
@@ -56,14 +62,14 @@ export async function listPostsByType(options: PostListFilters & {
   const query = normalizeSearchQuery(options.query);
 
   const orderBy = options.type === "event"
-    ? [sql`${posts.eventDate} asc nulls last`, desc(posts.updatedAt)]
+    ? [options.view === "past" ? sql`${posts.eventDate} desc nulls last` : sql`${posts.eventDate} asc nulls last`, desc(posts.updatedAt), posts.id]
     : [desc(posts.updatedAt)];
   if (options.type === "directory_entry") {
-    orderBy.unshift(desc(sql`${posts.id} = ${ROOTS_RIVERS_GROUP_ID}`));
+    orderBy.unshift(desc(sql`${posts.id} = ${ROOTS_RIVERS_GROUP_ID}`), availabilityRank);
     // Imported listings can share an update time; a unique tie-breaker keeps pages stable.
     orderBy.push(desc(posts.id));
   }
-  if (query) orderBy.unshift(titleRelevance(posts.title, query));
+  if (query) orderBy.unshift(titleRelevance(posts.title, query), matchScore(query));
 
   const rows = await db
     .select({
@@ -87,7 +93,7 @@ export async function listPostsByType(options: PostListFilters & {
 export const DIRECTORY_PAGE_SIZE = 12;
 
 export async function listDirectoryPage(options: {
-  region?: Region;
+  region?: Area;
   query?: string;
   page: number;
 }) {
@@ -105,7 +111,7 @@ export async function listDirectoryPage(options: {
  * the driver throws; we return an empty list so pages still render (fallback copy can show).
  */
 export async function listNewsPostsSafe(options: {
-  region?: Region | null;
+  region?: Area | null;
   limit?: number;
   view?: "current" | "past";
 }): Promise<PostWithAuthor[]> {
@@ -114,6 +120,7 @@ export async function listNewsPostsSafe(options: {
       type: "news",
       region: options.region,
       limit: options.limit,
+      view: options.view,
     });
   } catch (err) {
     console.warn(
@@ -126,7 +133,7 @@ export async function listNewsPostsSafe(options: {
 
 export async function listPostsByTypes(options: {
   types: PostType[];
-  region?: Region | null;
+  region?: Area | null;
   limit?: number;
   view?: "current" | "past";
 }): Promise<PostWithAuthor[]> {
@@ -138,7 +145,7 @@ export async function listPostsByTypes(options: {
     listingVisibility(options.view),
   ];
   if (options.region) {
-    conditions.push(eq(posts.region, options.region));
+    conditions.push(searchPostRegionVisibility(options.region));
   }
 
   const rows = await db
@@ -310,19 +317,19 @@ export async function upsertImportedEvent(input: {
   return "inserted";
 }
 
-export async function listGrantsClosingSoon(options: { region?: Region; now?: Date } = {}) {
+export async function listGrantsClosingSoon(options: { region?: Area; now?: Date } = {}) {
   return db.select().from(posts)
     .where(and(
       grantsClosingSoonVisibility(options.now),
-      options.region ? grantRegionVisibility(options.region) : undefined,
+      options.region ? searchPostRegionVisibility(options.region) : undefined,
     ))
     .orderBy(posts.expiresAt, posts.title);
 }
 
-export async function listRecentForFeed(options: { region?: Region }) {
+export async function listRecentForFeed(options: { region?: Area }) {
   const now = new Date();
   const [events, candidates, grants] = await Promise.all([
-    listPostsByType({ type: "event", region: options.region, limit: 2 }),
+    listPostsByType({ type: "event", region: options.region, period: "week", limit: 3 }),
     listPostsByTypes({ types: ["offering", "wanted", "land_available", "land_wanted"], region: options.region, limit: 60 }),
     listGrantsClosingSoon({ region: options.region, now }),
   ]);
@@ -332,8 +339,7 @@ export async function listRecentForFeed(options: { region?: Region }) {
 }
 
 /**
- * Region-wide totals for the homepage. Listings use the same current/undated
- * visibility rules as their landing pages; discussions include all threads.
+ * Count scheduled events and grants separately from undated resources and directories.
  */
 export async function getHeroStats(): Promise<{
   communityGroups: number;
@@ -354,11 +360,11 @@ export async function getHeroStats(): Promise<{
     db
       .select({ n: count() })
       .from(posts)
-      .where(and(eq(posts.type, "event"), listingVisibility())),
+      .where(and(eq(posts.type, "event"), listingVisibility(), isNotNull(posts.eventDate))),
     db
       .select({ n: count() })
       .from(posts)
-      .where(and(eq(posts.type, "grant"), listingVisibility())),
+      .where(and(eq(posts.type, "grant"), listingVisibility(), sql`coalesce(${posts.metadata}->>'statusLabel','') <> 'Ongoing resource'`)),
   ]);
 
   return {
@@ -379,8 +385,8 @@ export async function getDirectoryCanonicalId(id: string): Promise<string | null
   return await getActivePostById(canonical, "directory_entry") ? canonical : null;
 }
 
-export async function listLandConnectNetworks(region?: Region) {
+export async function listLandConnectNetworks(region?: Area) {
   const rows = await db.select({ post: posts, authorDisplay: sql<null>`null` }).from(posts)
-    .where(and(eq(posts.type, "directory_entry"), listingVisibility(), sql`${posts.metadata}->>'landConnectCategory' = 'network'`, region ? eq(posts.region, region) : undefined));
+    .where(and(eq(posts.type, "directory_entry"), listingVisibility(), sql`${posts.metadata}->>'landConnectCategory' = 'network'`, region ? searchPostRegionVisibility(region) : undefined));
   return rows;
 }

@@ -10,3 +10,19 @@ export function normalizeSearchQuery(value: SearchParam): string {
 export function searchPattern(value: string): string {
   return `%${value.replace(/[\\%_]/g, "\\$&")}%`;
 }
+
+export const sections = {
+  all: "Everything",
+  groups: "Groups",
+  events: "Events",
+  grants: "Grants",
+  land: "Land Connect",
+  exchange: "Exchange",
+  news: "News",
+  discussions: "Discussions",
+} as const;
+export type Section = keyof typeof sections;
+export function parseSection(value: SearchParam): Section {
+  const key = firstParam(value);
+  return Object.hasOwn(sections, key) ? (key as Section) : "all";
+}

@@ -5,14 +5,8 @@ import { FreshnessNotice } from "./FreshnessNotice";
 import { formatPosted } from "@/lib/posts/format";
 import { SharedText } from "@/components/ui/SharedText";
 import type { PostWithAuthor } from "@/lib/posts/service";
-import { REGIONS } from "@/lib/regions";
+import { placeLabel } from "@/lib/search/areas";
 import { FOUNDING_PARTNER_LABEL, isFoundingPartner } from "@/lib/posts/featured-groups";
-
-function regionLabel(value: string | null): string | null {
-  if (!value) return null;
-  const r = REGIONS.find((x) => x.value === value);
-  return r?.label ?? value;
-}
 
 export function PostCard({
   item,
@@ -39,8 +33,8 @@ export function PostCard({
           <h3 className="text-lg font-semibold leading-snug text-[var(--perm-primary)] group-hover:text-[var(--perm-secondary)] md:text-base">
             <Link href={href} className="after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-[var(--pb-accent-2)]">{post.title}</Link>
           </h3>
-          {regionLabel(post.region) ? (
-            <Badge className="shrink-0">{regionLabel(post.region)}</Badge>
+          {placeLabel(post) ? (
+            <Badge className="shrink-0">{placeLabel(post)}</Badge>
           ) : null}
         </div>
         <FreshnessNotice post={post} compact={compact} />
@@ -50,7 +44,7 @@ export function PostCard({
           </p>
         ) : null}
         <p className="mt-3 text-base leading-relaxed text-[var(--perm-text-secondary)] md:text-sm">
-          <SharedText text={post.type === "grant" ? post.description.split("\n\n")[0] : post.description} maxLength={compact ? 140 : 220} />
+          <SharedText text={post.type === "grant" ? post.description.split("\n\n")[0] : post.description} maxLength={compact ? 110 : 150} />
         </p>
         <div className="mt-3 flex flex-wrap gap-2 text-sm text-[var(--perm-muted)] md:text-xs">
           {sourceLabel ? <span>Via {sourceLabel}</span> : null}

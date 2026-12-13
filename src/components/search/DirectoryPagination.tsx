@@ -1,7 +1,7 @@
 import Link from "next/link";
-import type { Region } from "@/lib/regions";
+import type { Area } from "@/lib/search/areas";
 
-export function directoryPageUrl({ page, query, region }: { page: number; query: string; region?: Region }) {
+export function directoryPageUrl({ page, query, region }: { page: number; query: string; region?: Area }) {
   const params = new URLSearchParams();
   if (query) params.set("q", query);
   if (region) params.set("region", region);
@@ -15,7 +15,7 @@ export function DirectoryPagination({ page, pageCount, query, region, position }
   page: number;
   pageCount: number;
   query: string;
-  region?: Region;
+  region?: Area;
   position: "top" | "bottom";
 }) {
   if (pageCount <= 1) return null;
