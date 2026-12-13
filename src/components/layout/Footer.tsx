@@ -38,7 +38,7 @@ export function Footer() {
                 href="/offerings"
                 className="hover:text-[var(--perm-secondary)]"
               >
-                Offerings, Wants &amp; Exchange
+                Community Exchange
               </Link>
             </li>
             <li>

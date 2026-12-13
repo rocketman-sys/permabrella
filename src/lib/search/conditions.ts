@@ -25,7 +25,7 @@ export function concepts(query: string): string[][] {
     if (/^(regen|regeneration|regenerative|regenerating|restoration|revegetation)$/i.test(base))
       return restoration;
     if (/^(funding|grant)$/i.test(base)) return ["grant", "funding"];
-    if (/^(swap|exchange)$/i.test(base)) return ["swap", "exchange"];
+    if (/^exchange$/i.test(base)) return ["exchange", "swap"];
     if (/^(gardening|garden)$/i.test(base)) return ["garden"];
     if (/^(organis|organiz)(er|ation)$/i.test(base)) return [base.replace("z", "s"), base.replace("s", "z")];
     return base !== word && !word.toLowerCase().includes(base.toLowerCase()) ? [word, base] : [base];
@@ -50,7 +50,9 @@ export function postTextMatch(query: string) {
     sql`case when ${posts.type}='grant' then concat_ws(' ', 'grant', ${posts.metadata}->>'bestFor', ${posts.metadata}->>'eligibilitySummary', ${posts.metadata}->>'whoCanApply')
       when ${posts.type}='event' then 'event'
       when ${posts.type}='directory_entry' then 'group'
-      when ${posts.type} in ('offering','wanted') then 'exchange' end`,
+      when ${posts.type} in ('offering','wanted') then concat_ws(' ', 'exchange',
+        case when ${posts.type}='wanted' then 'request wanted' when ${posts.metadata}->>'exchangeTerms'='swap' then 'swap' else 'offer' end,
+        ${posts.metadata}->>'exchangeCategory', ${posts.metadata}->>'exchangeTerms', ${posts.metadata}->>'exchangeReturn') end`,
   ]);
 }
 

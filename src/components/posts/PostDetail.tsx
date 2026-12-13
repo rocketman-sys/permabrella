@@ -1,3 +1,5 @@
+import { exchangeInfo } from "@/lib/exchange/options";
+import { isPastListing } from "@/lib/posts/freshness";
 import { ListingClicks } from "@/components/Engagement";
 import { SharedText } from "@/components/ui/SharedText";
 import Link from "next/link";
@@ -33,6 +35,8 @@ export function PostDetail({
   backLabel: string;
 }) {
   const { post, authorDisplay } = item;
+  const exchange = exchangeInfo(post);
+  const closed = exchange && isPastListing(post);
   const sources = publicSourceUrls(post.metadata);
   // Imported status text ages independently of the live deadline/status notice.
   const description = post.type === "grant"
@@ -82,6 +86,7 @@ export function PostDetail({
         </p>
       ) : null}
 
+      {exchange?.wanted && <p className="mt-4 rounded-lg bg-[var(--pb-bg)] p-4"><strong>Wanted in return</strong><br/>{exchange.wanted}</p>}
       <AddToCalendar post={post} />
       <ShareListing title={post.title} url={`${SITE_ORIGIN}${backHref}/${post.id}`} />
 
@@ -89,10 +94,10 @@ export function PostDetail({
         <SharedText text={description} />
       </div>
 
-      {post.contactPhone || post.contactEmail || post.contactMethod ? (
+      {!closed && (post.contactPhone || post.contactEmail || post.contactMethod) ? (
         <section className="mt-8 rounded-xl bg-[var(--perm-bg)] px-4 py-3">
           <h2 className="text-sm font-semibold text-[var(--perm-primary)]">
-            Contact
+            {exchange ? "Respond to this listing" : "Contact"}
           </h2>
           <dl className="mt-2 space-y-2 text-sm text-[var(--perm-text-secondary)]">
             {post.contactPhone ? (
@@ -135,7 +140,7 @@ export function PostDetail({
       {sources.length ? <section className="mt-6" aria-label="Public sources"><h2 className="text-sm font-semibold">Public sources</h2><ul className="mt-2 space-y-2 text-sm">{sources.map((url, index) => <li key={url}><a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center break-all text-[var(--pb-accent-2)] underline">{new URL(url).hostname} · source {index + 1}<span className="sr-only"> (opens in a new tab)</span></a></li>)}</ul></section> : null}
       {Array.isArray(post.metadata.communitySources) && post.metadata.communitySources.some(u=>typeof u==='string'&&safePublicUrl(u)) ? <section className="mt-6"><h2 className="text-sm font-semibold">Community-provided sources</h2><ul className="mt-2 space-y-2 text-sm">{post.metadata.communitySources.filter((u):u is string=>typeof u==='string'&&safePublicUrl(u)).map(url=><li key={url}><a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center break-all underline">{url}<span className="sr-only"> (opens in a new tab)</span></a></li>)}</ul></section>:null}
       <div className="mt-8 flex flex-wrap gap-3">
-        {post.externalUrl ? (
+        {!closed && post.externalUrl ? (
           <a
             data-metric="website" href={post.externalUrl}
             target="_blank"

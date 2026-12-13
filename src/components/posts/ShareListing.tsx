@@ -5,7 +5,7 @@ import { shareListing } from "@/lib/posts/sharing";
 
 const buttonStyle = "inline-flex min-h-11 items-center justify-center rounded-lg border border-[var(--perm-border)] px-4 py-2 text-sm font-semibold text-[var(--perm-primary)] hover:bg-black/[0.04] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60";
 
-export function ShareListing({ title, url }: { title: string; url: string }) {
+export function ShareListing({ title, url, label = "Share this listing" }: { title: string; url: string; label?: string }) {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState("");
   const pending = useRef(false);
@@ -25,7 +25,7 @@ export function ShareListing({ title, url }: { title: string; url: string }) {
   }
 
   return (
-    <section className="mt-5" aria-label="Share this listing">
+    <section className="mt-5" aria-label={label}>
       <div className="flex flex-wrap gap-2">
         <button type="button" className={buttonStyle} disabled={busy} onClick={() => handleShare("share")}>Share</button>
         <button type="button" className={buttonStyle} disabled={busy} onClick={() => handleShare("copy")}>Copy link</button>

@@ -1,3 +1,4 @@
+import { exchangeInfo } from "@/lib/exchange/options";
 import Link from "next/link";
 import { listRecentForFeed } from "@/lib/posts/service";
 import { REGIONS, type Region } from "@/lib/regions";
@@ -34,11 +35,7 @@ export async function FeedTimeline({ region, featured }: { region?: Region; feat
                     ? status.note
                     : post.type === "grant"
                       ? "Grant closing soon"
-                      : post.type === "wanted"
-                        ? "Wanted"
-                        : path === "land-connect"
-                          ? "Land"
-                          : "Offered",
+                      : exchangeInfo(post)?.summary ?? "Land",
                   placeLabel(post),
                 ]
                   .filter(Boolean)

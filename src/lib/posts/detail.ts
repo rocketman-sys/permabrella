@@ -34,7 +34,7 @@ export const getPublicListing = cache(async (id: string, section: ListingSection
 export async function listingMetadata(id: string, section: ListingSection) {
   const { post } = await getPublicListing(id, section);
   const freshness = listingFreshness(post);
-  const status = ["event", "grant"].includes(post.type) ? `${freshness.label}. ${freshness.note} ` : "";
+  const status = ["event", "grant", "offering", "wanted"].includes(post.type) ? `${freshness.label}. ${freshness.note} ` : "";
   return pageMetadata({
     title: `${post.title} | PermaBrella`,
     description: `${status}${post.description.split("\n\n")[0]}`,

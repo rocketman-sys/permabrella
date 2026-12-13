@@ -28,8 +28,7 @@ function postDomainLabel(type: string): string {
   if (type === "grant") return "Grant";
   if (type === "news") return "News";
   if (type === "land_available" || type === "land_wanted") return "Land";
-  if (type === "wanted") return "Wanted";
-  return "Offering";
+  return "Exchange";
 }
 
 type SearchParams = {

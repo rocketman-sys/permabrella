@@ -230,6 +230,7 @@ export async function createUserPost(input: {
   eventDate?: Date | null;
   expiresAt?: Date | null;
   tags?: string[];
+  metadata?: Record<string, unknown>;
 }): Promise<string> {
   const [row] = await db
     .insert(posts)
@@ -249,6 +250,7 @@ export async function createUserPost(input: {
       eventDate: input.eventDate ?? null,
       expiresAt: input.expiresAt ?? null,
       tags: input.tags ?? [],
+      metadata: input.metadata ?? {},
       authorId: input.authorId,
     })
     .returning({ id: posts.id });
