@@ -12,7 +12,7 @@ const items: HeroHubItem[] = [
   },
   {
     href: "/offerings",
-    title: "Offerings, Wants & Exchange",
+    title: "Community Exchange",
     tag: "Exchange",
     icon: "/brand/icon-offerings.svg",
   },

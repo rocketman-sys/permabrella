@@ -64,9 +64,9 @@ export default function HowItWorksPage() {
             href="/offerings"
             className="font-semibold text-[var(--pb-primary)] hover:underline"
           >
-            Offerings, Wants &amp; Exchange
+            Community Exchange
           </Link>
-          {" — "}surplus, tools, seeds, and requests in one circulation loop.
+          {" — "}give away seedlings, ask for a hand or swap produce with a neighbour.
         </li>
         <li>
           <Link
@@ -107,6 +107,26 @@ export default function HowItWorksPage() {
       </ul>
 
       <div className={`${prose} mt-8`}>
+        <h2 id="exchange" className={`${h2} scroll-mt-28`}>Using the Community Exchange</h2>
+        <p>
+          Anyone can respond. Open an offer, request or swap and use the contact details the poster has
+          shared. Agree on collection, returns and any costs before you travel.
+        </p>
+        <p>
+          To post, choose what you’d like to do on the{" "}
+          <Link href="/offerings" className="font-semibold underline">Community Exchange</Link>{" "}
+          and sign in. For a swap, say what you have and what you’d like in return. Use the contact
+          fields for public replies and keep your street address private.
+        </p>
+        <p>
+          New listings stay up for 30 days unless you choose another expiry. Sign in and open
+          <strong> My listings</strong> on the Exchange. Choose your post, then <strong>Confirm &amp; renew</strong>{" "}
+          if it’s still available or <strong>Mark complete</strong> when you’re done.
+        </p>
+        <p>
+          Completed and expired posts move to Past listings. The contact fields are hidden there,
+          but the description stays public. You can relist your own post for 30 days.
+        </p>
         <h2 id="community-editing" className={h2}>Keep listings fresh together</h2>
         <p>Anyone signed in can edit public details for Groups, Grants and Land Connect listings, including food resources in Groups. Open a listing and choose “Edit this listing”. Add reliable public sources, explain what you changed and flag anything uncertain. Your changes appear immediately with your public display name and the time. Before-and-after versions remain in public edit history, and administrators can restore earlier content. Community edits are flagged for checking. Confirm availability, funding or eligibility with the organiser. Please share only contact details intended for public use.</p>
         <h2 className={h2}>Trust and clarity</h2>

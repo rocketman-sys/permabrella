@@ -159,7 +159,7 @@ export function OfferingForm({ initial }: { initial: Intent }) {
       <section className={box}>
         <h2 className="pb-display text-xl">How can people reach you?</h2>
         <p className="text-sm">
-          Add at least one contact option. Only enter details you’re comfortable sharing publicly.
+          Add at least one contact option. Only enter details you’re comfortable sharing publicly. Keep them out of the description, which stays visible after the listing closes.
         </p>
         <label className={label}>
           Phone
