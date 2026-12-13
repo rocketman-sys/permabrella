@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { FeedTimeline } from "@/components/feed/FeedTimeline";
 import { QuickAccessCard } from "@/components/brand/QuickAccessCard";
+import { HomeTour } from "@/components/brand/HomeTour";
 import { HeroStats } from "@/components/brand/HeroStats";
 import { GlobalSearchForm } from "@/components/search/GlobalSearchForm";
 import { getHeroStats, listNewsPostsSafe } from "@/lib/posts/service";
@@ -70,21 +71,24 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
         aria-labelledby="home-heading"
         className="rounded-xl border border-[var(--pb-line)] bg-[var(--pb-surface)] p-5 sm:p-8"
       >
-        <div className="max-w-3xl">
-          <p className="pb-tag text-[var(--pb-accent-2)]">Northern Rivers food &amp; farming network</p>
-          <h1
-            id="home-heading"
-            className="pb-display mt-2 text-3xl leading-tight text-[var(--pb-ink)] sm:text-4xl"
-          >
-            Grow food. Share what you have.
-            <br className="hidden sm:block" /> Find your community.
-          </h1>
-          <p className="mt-2 text-base text-[var(--pb-ink-soft)]">
-            Find local growers, join a working bee or share your harvest.
-          </p>
-          <div className="mt-4">
-            <GlobalSearchForm topics={[]} initialRegion={region ?? ""} home />
+        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_15rem] lg:items-center lg:gap-8">
+          <div className="min-w-0 max-w-3xl">
+            <p className="pb-tag text-[var(--pb-accent-2)]">Northern Rivers food &amp; farming network</p>
+            <h1
+              id="home-heading"
+              className="pb-display mt-2 text-3xl leading-tight text-[var(--pb-ink)] sm:text-4xl"
+            >
+              Grow food. Share what you have.
+              <br className="hidden sm:block" /> Find your community.
+            </h1>
+            <p className="mt-2 text-base text-[var(--pb-ink-soft)]">
+              Find local growers, join a working bee or share your harvest.
+            </p>
+            <div className="mt-4">
+              <GlobalSearchForm topics={[]} initialRegion={region ?? ""} home />
+            </div>
           </div>
+          <HomeTour />
         </div>
         <Suspense fallback={<HeroStats />}>
           <HomeStats />
