@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { neon } from '@neondatabase/serverless';
-import { latestConversationsQuery } from './service';
+import { latestConversationsQuery, unansweredQuery } from './service';
 import { conversationExcerpt } from './excerpt';
 const fixture=`with users(id,display_name,username) as (values('author','Public name','member')),
 topics(id,slug,name) as (values('topic','soil','Soil')),
@@ -30,4 +30,12 @@ test('homepage region restriction and empty state use the same public boundary',
 test('excerpts are bounded plain text, without embedded images, markup or executable links',()=>{
  assert.equal(conversationExcerpt('<img src=x onerror=bad()> **Hello** [neighbours](javascript:evil) ![photo](https://example.org/x)'),'Hello neighbours');
  assert.equal(conversationExcerpt('x'.repeat(300)).length,180);assert.equal(conversationExcerpt('  a\n b  '),'a b');
+});
+
+test("first replies exclude replied, locked, missing-author and future threads",options,async()=>{
+ const cte=fixture.replace("threads(id,","test_threads(id,").replace("messages(id,", "threads as (select *, id='third' as is_locked from test_threads), messages(id,");
+ const q=unansweredQuery(now,12).toSQL();
+ const rows=await neon(process.env.DATABASE_URL!).query(cte+q.sql,q.params);
+ assert.deepEqual(rows.map(r=>r.id),["new","fourth"]);
+ assert.ok(!q.sql.includes('"email"'));
 });

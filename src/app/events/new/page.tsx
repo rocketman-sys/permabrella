@@ -14,8 +14,8 @@ export default async function NewEventPage() {
         Add an event
       </h1>
       <p className="mt-2 text-[var(--perm-text-secondary)]">
-        Published listings are visible straight away. Keep details accurate and include
-        how people can join or register.
+        Add a single event or up to eight confirmed dates. Include how to join or register.
+        Published listings are visible straight away.
       </p>
       <div className="mt-8">
         <EventForm />

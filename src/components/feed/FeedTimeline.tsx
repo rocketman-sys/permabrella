@@ -59,9 +59,10 @@ export async function FeedTimeline({ region, featured }: { region?: Region; feat
           <h2 id="connections-heading" className="pb-display text-2xl">
             What’s on this week{area ? ` in ${area}` : ""}
           </h2>
-          <Link href={localHref("/events")} className={link}>
-            All events
-          </Link>
+          <div className="flex flex-wrap gap-x-4">
+            <Link href="/digest" className={link}>Weekly digest</Link>
+            <Link href={localHref("/events")} className={link}>All events</Link>
+          </div>
         </div>
         {events.length ? (
           cards(events)

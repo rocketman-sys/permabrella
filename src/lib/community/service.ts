@@ -331,3 +331,16 @@ export function latestConversationsQuery(region?: Region, now = new Date()) {
     .where(and(sql`${threads.createdAt} <= ${now.toISOString()}::timestamp`, region ? eq(threads.region, region) : undefined))
     .orderBy(desc(latestAt), asc(threads.id)).limit(3);
 }
+
+/** A first reply should only be invited on open questions with no public responses. */
+export function unansweredQuery(now: Date, limit = 4, offset = 0) {
+  const replies = latestPublicReplyStats(now);
+  return db.select({
+    id: threads.id, title: threads.title, topicSlug: topics.slug, topicName: topics.name,
+    createdAt: threads.createdAt, total: sql<number>`count(*) over()`.mapWith(Number),
+  }).from(threads).innerJoin(topics, eq(threads.topicId, topics.id))
+    .innerJoin(users, eq(threads.authorId, users.id))
+    .leftJoin(replies, eq(threads.id, replies.threadId))
+    .where(and(sql`${threads.createdAt} <= ${now.toISOString()}::timestamp`, eq(threads.isLocked, false), sql`${replies.threadId} is null`))
+    .orderBy(desc(threads.createdAt), asc(threads.id)).limit(limit).offset(offset);
+}

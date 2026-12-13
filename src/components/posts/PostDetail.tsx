@@ -1,3 +1,4 @@
+import { SeriesDates } from "./SeriesDates";
 import { exchangeInfo } from "@/lib/exchange/options";
 import { isPastListing } from "@/lib/posts/freshness";
 import { ListingClicks } from "@/components/Engagement";
@@ -88,6 +89,7 @@ export function PostDetail({
 
       {exchange?.wanted && <p className="mt-4 rounded-lg bg-[var(--pb-bg)] p-4"><strong>Wanted in return</strong><br/>{exchange.wanted}</p>}
       <AddToCalendar post={post} />
+      {post.type === "event" && <SeriesDates post={post} />}
       <ShareListing title={post.title} url={`${SITE_ORIGIN}${backHref}/${post.id}`} />
 
       <div className="mt-6 max-w-none whitespace-pre-wrap text-base leading-relaxed text-[var(--perm-text)]">

@@ -215,7 +215,7 @@ export async function getActivePostByIdInTypes(
   };
 }
 
-export async function createUserPost(input: {
+type UserPostInput = {
   authorId: string;
   type: PostType;
   title: string;
@@ -231,31 +231,45 @@ export async function createUserPost(input: {
   expiresAt?: Date | null;
   tags?: string[];
   metadata?: Record<string, unknown>;
-}): Promise<string> {
-  const [row] = await db
-    .insert(posts)
-    .values({
-      type: input.type,
-      status: "active",
-      source: "direct",
-      title: input.title.trim(),
-      description: input.description.trim(),
-      contactMethod: input.contactMethod?.trim() || null,
-      contactPhone: input.contactPhone?.trim() || null,
-      contactEmail: input.contactEmail?.trim() || null,
-      externalUrl: input.externalUrl?.trim() || null,
-      imageUrl: input.imageUrl?.trim() || null,
-      region: input.region ?? null,
-      locationDetail: input.locationDetail?.trim() || null,
-      eventDate: input.eventDate ?? null,
-      expiresAt: input.expiresAt ?? null,
-      tags: input.tags ?? [],
-      metadata: input.metadata ?? {},
-      authorId: input.authorId,
-    })
-    .returning({ id: posts.id });
+};
 
+function userPostValues(input: UserPostInput): typeof posts.$inferInsert {
+  return {
+    type: input.type,
+    status: "active",
+    source: "direct",
+    title: input.title.trim(),
+    description: input.description.trim(),
+    contactMethod: input.contactMethod?.trim() || null,
+    contactPhone: input.contactPhone?.trim() || null,
+    contactEmail: input.contactEmail?.trim() || null,
+    externalUrl: input.externalUrl?.trim() || null,
+    imageUrl: input.imageUrl?.trim() || null,
+    region: input.region ?? null,
+    locationDetail: input.locationDetail?.trim() || null,
+    eventDate: input.eventDate ?? null,
+    expiresAt: input.expiresAt ?? null,
+    tags: input.tags ?? [],
+    metadata: input.metadata ?? {},
+    authorId: input.authorId,
+  };
+}
+
+export async function createUserPost(input: UserPostInput): Promise<string> {
+  const [row] = await db.insert(posts).values(userPostValues(input)).returning({ id: posts.id });
   return row.id;
+}
+
+// One insert gives each confirmed date a distinct calendar ID and prevents partial series.
+export async function createEventDates(input: Omit<UserPostInput, "type" | "eventDate">, dates: readonly (Date | null)[], frequency: string) {
+  const seriesId = crypto.randomUUID();
+  const rows = dates.map((eventDate, index) => ({
+    ...userPostValues({ ...input, eventDate, type: "event" }),
+    id: crypto.randomUUID(),
+    metadata: dates.length > 1 ? { seriesId, frequency, seriesIndex: index + 1, seriesSize: dates.length } : {},
+  }));
+  await db.insert(posts).values(rows);
+  return rows[0].id;
 }
 
 export async function upsertImportedEvent(input: {
