@@ -1,6 +1,7 @@
 import { exchangeInfo } from "@/lib/exchange/options";
 import type { posts } from "@/lib/db/schema";
 import { formatEventWhen, formatPosted } from "./format";
+import { seriesLabel } from "./series";
 import { eventKind } from "./event-dates";
 import { sydneyDayStart } from "./dates";
 
@@ -41,11 +42,17 @@ export function listingFreshness(post: FreshnessPost, now = new Date()) {
       case "regular": return { label: "Regular gathering", note: "Check the next date with the organiser.", tone: "amber" as const };
     }
   }
-  if (typeof post.metadata.listingLabel === "string" && post.metadata.listingLabel.trim()) return { label: post.metadata.listingLabel, note: "", tone: "muted" as const };
+  if (typeof post.metadata.listingLabel === "string" && post.metadata.listingLabel.trim()) {
+    const date = post.type === "event" && post.eventDate;
+    const note = date ? post.metadata.eventTimeConfirmed === false
+      ? `${formatPosted(date)} · Confirm the time with the organiser.`
+      : `${formatEventWhen(date)} · NSW time` : "";
+    return { label: post.metadata.listingLabel, note, tone: "muted" as const };
+  }
   if (post.type === "event") return post.eventDate
     ? post.metadata.eventTimeConfirmed === false
       ? { label: "Time to be verified", note: `${formatPosted(post.eventDate)} · Confirm the time with the organiser.`, tone: "amber" as const }
-      : { label: "Scheduled event", note: `${formatEventWhen(post.eventDate)!} · NSW time`, tone: "green" as const }
+      : { label: seriesLabel(post.metadata) ?? "Scheduled event", note: `${formatEventWhen(post.eventDate)!} · NSW time`, tone: "green" as const }
     : { label: "Date to be arranged", note: "Contact the organiser to confirm the date and whether help is still needed.", tone: "amber" as const };
   if (post.type === "grant") {
     if (post.metadata.statusLabel === "Ongoing resource") return { label: "Funding directory", note: "Browse the provider’s website for individual funding rounds.", tone: "green" as const };

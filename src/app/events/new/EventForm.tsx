@@ -1,5 +1,6 @@
 "use client";
 
+import { EventSchedule } from "./EventSchedule";
 import { useActionState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -14,12 +15,12 @@ export function EventForm() {
   );
 
   return (
-    <form action={formAction} className="mx-auto max-w-xl space-y-4">
+    <form action={formAction} onReset={event=>event.preventDefault()} className="mx-auto max-w-xl space-y-4">
       <div>
         <label htmlFor="title" className="text-sm font-medium text-[var(--perm-text)]">
           Title
         </label>
-        <Input id="title" name="title" required className="mt-1" />
+        <Input id="title" name="title" maxLength={300} required className="mt-1" />
       </div>
       <div>
         <label htmlFor="description" className="text-sm font-medium text-[var(--perm-text)]">
@@ -33,13 +34,7 @@ export function EventForm() {
           className="mt-1 w-full rounded-lg border border-[var(--perm-border)] bg-white px-3 py-2 text-[var(--perm-text)] placeholder:text-[var(--perm-muted)] focus:border-[var(--perm-secondary)] focus:outline-none focus:ring-2 focus:ring-[var(--perm-secondary)]/30"
         />
       </div>
-      <div>
-        <label htmlFor="eventDate" className="text-sm font-medium text-[var(--perm-text)]">
-          When (optional)
-        </label>
-        <Input id="eventDate" name="eventDate" type="datetime-local" aria-describedby="eventDate-hint" className="mt-1" />
-        <p id="eventDate-hint" className="mt-1 text-xs text-[var(--pb-muted)]">Northern Rivers time (Australia/Sydney). Leave blank if the date is not confirmed.</p>
-      </div>
+      <EventSchedule />
       <div>
         <label htmlFor="region" className="text-sm font-medium text-[var(--perm-text)]">
           Region

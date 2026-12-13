@@ -1,18 +1,16 @@
 "use server";
 
-import { parseSydneyDateTime } from "@/lib/posts/dates";
+import { eventSchedule } from "@/lib/posts/series";
+import { safePublicUrl } from "@/lib/listing-edits/policy";
 import { auth } from "@/lib/auth";
 import { parseRegionParam } from "@/lib/regions";
-import { createUserPost } from "@/lib/posts/service";
+import { createEventDates } from "@/lib/posts/service";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 export type FormState = { error?: string } | null;
 
-export async function createEventAction(
-  _prev: FormState,
-  formData: FormData
-): Promise<FormState> {
+export async function createEventAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const session = await auth();
   if (!session?.user?.id) {
     return { error: "You must be logged in." };
@@ -33,34 +31,51 @@ export async function createEventAction(
     return { error: "Title and description are required." };
   }
 
-  let eventDate: Date | null = null;
-  if (eventDateRaw) {
-    const d = parseSydneyDateTime(eventDateRaw);
-    if (!d) return { error: "Please enter a valid Northern Rivers date and time." };
-    eventDate = d;
+  const schedule = eventSchedule(
+    eventDateRaw,
+    String(formData.get("repeat") ?? "once"),
+    String(formData.get("count") ?? ""),
+  );
+  if (schedule.error) return { error: schedule.error };
+  if (!schedule.dates) return { error: "Check the event dates." };
+  if (schedule.dates.length > 1) {
+    if (schedule.dates[0]! <= new Date()) return { error: "Start with a future date for a repeating event." };
+    if (formData.get("confirmDates") !== "yes")
+      return { error: "Check and confirm all the dates before publishing." };
   }
+  if ([externalUrl, imageUrl].some((url) => url && !safePublicUrl(url)))
+    return { error: "Use a valid public http or https link." };
+  if (title.length > 300) return { error: "Keep the title under 300 characters." };
 
   const region = regionRaw ? parseRegionParam(regionRaw) : undefined;
   if (regionRaw && !region) {
     return { error: "Please choose a valid region or leave it blank." };
   }
 
-  const id = await createUserPost({
-    authorId: session.user.id,
-    type: "event",
-    title,
-    description,
-    eventDate,
-    region: region ?? null,
-    locationDetail: locationDetail || null,
-    contactPhone: contactPhone || null,
-    contactEmail: contactEmail || null,
-    contactMethod: contactMethod || null,
-    externalUrl: externalUrl || null,
-    imageUrl: imageUrl || null,
-  });
+  let id: string;
+  try {
+    id = await createEventDates(
+      {
+        authorId: session.user.id,
+        title,
+        description,
+        region: region ?? null,
+        locationDetail: locationDetail || null,
+        contactPhone: contactPhone || null,
+        contactEmail: contactEmail || null,
+        contactMethod: contactMethod || null,
+        externalUrl: externalUrl || null,
+        imageUrl: imageUrl || null,
+      },
+      schedule.dates,
+      schedule.frequency,
+    );
+  } catch {
+    return { error: "We couldn’t publish those dates. Check your connection and try again." };
+  }
 
   revalidatePath("/events");
+  revalidatePath("/digest");
   revalidatePath("/");
   redirect(`/events/${id}`);
 }

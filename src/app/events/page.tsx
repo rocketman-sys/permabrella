@@ -45,7 +45,7 @@ export default async function EventsPage({
       <PageHeroBar
         title="Events & workshops"
         iconSrc="/brand/icon-events.svg"
-        subtitle="Find a market, skill share or working bee. All dates use NSW time."
+        subtitle="Find a market, skill share or working bee. You can post one date or a series. All dates use NSW time."
         actions={
           <Link
             href="/events/new"

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter_Tight, Nunito_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { auth } from "@/lib/auth";
 import { AppProviders } from "@/components/providers/AppProviders";
@@ -8,16 +8,17 @@ import { Footer } from "@/components/layout/Footer";
 import { SITE_ORIGIN } from "@/lib/site";
 import { shareImage } from "@/lib/metadata";
 
-const fontDisplay = Inter_Tight({
-  subsets: ["latin"],
+// Fontsource 5.3.1, Latin subsets. See the accompanying OFL licences in fonts/.
+const fontDisplay = localFont({
+  src: "./fonts/inter-tight-latin-700-normal.woff2",
   variable: "--font-display",
-  weight: ["700"],
+  weight: "700",
 });
 
-const fontBody = Nunito_Sans({
-  subsets: ["latin"],
+const fontBody = localFont({
+  src: "./fonts/nunito-sans-latin-wght-normal.woff2",
   variable: "--font-body",
-  weight: ["400", "500", "600", "700"],
+  weight: "200 1000",
 });
 
 export const metadata: Metadata = {

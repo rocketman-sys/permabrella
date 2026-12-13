@@ -16,7 +16,10 @@ export async function LatestConversations({ region }: { region?: Region }) {
       <h2 id="latest-conversations-heading" className="pb-display text-2xl">Latest conversations</h2>
       <Link href="/community" className="inline-flex min-h-11 items-center text-sm font-semibold text-[var(--pb-accent-2)] underline underline-offset-4">View all discussions</Link>
     </div>
-    <p className="mt-1 text-sm text-[var(--pb-ink-soft)]">The latest posts and replies{region ? ' in your selected region' : ' from the community'}.</p>
+    <div className="flex flex-wrap items-center gap-x-4 text-sm text-[var(--pb-ink-soft)]">
+      <p>The latest posts and replies{region ? ' in your selected region' : ' from the community'}.</p>
+      <Link href="/community?view=unanswered" className="inline-flex min-h-11 items-center font-semibold text-[var(--pb-accent-2)] underline underline-offset-4">Questions awaiting a reply</Link>
+    </div>
     {rows.length ? <ul className="mt-3 grid gap-2 md:grid-cols-3">{rows.map(row => <li key={row.id}>
       <div className="relative block h-full rounded-xl border border-[var(--pb-line)] bg-[var(--pb-surface)] p-3 md:p-5 transition hover:border-[var(--pb-accent-2)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--pb-accent-2)]">
         <p className="text-xs font-semibold text-[var(--pb-accent-2)]">{row.topicName}</p>
