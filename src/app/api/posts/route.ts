@@ -1,3 +1,5 @@
+import { exchangeInfo } from "@/lib/exchange/options";
+import { parseExchange } from "@/lib/exchange/validation";
 import { auth } from "@/lib/auth";
 import { parseRegionParam } from "@/lib/regions";
 import { createUserPost, listPostsByType } from "@/lib/posts/service";
@@ -39,6 +41,7 @@ export async function GET(req: Request) {
     posts: rows.map(({ post, authorDisplay }) => ({
       id: post.id,
       type: post.type,
+      ...(post.type === "offering" || post.type === "wanted" ? { exchange: exchangeInfo(post) } : {}),
       source: post.source,
       title: post.title,
       description: post.description,
@@ -93,6 +96,19 @@ export async function POST(req: Request) {
       },
       { status: 400 }
     );
+  }
+
+  if (type === "offering" || type === "wanted") {
+    const form = new FormData();
+    for (const [key, value] of Object.entries(b)) {
+      if (typeof value === "string") form.set(key, value);
+    }
+    if (b.publicContact === true) form.set("publicContact", "yes");
+    form.set("intent", type === "wanted" ? "request" : b.terms === "swap" ? "swap" : "offer");
+    const result = parseExchange(form);
+    if (!result.ok) return NextResponse.json({ error: result.error }, { status: 400 });
+    const id = await createUserPost({ authorId: session.user.id, ...result.listing });
+    return NextResponse.json({ id }, { status: 201 });
   }
 
   const title = typeof b.title === "string" ? b.title.trim() : "";

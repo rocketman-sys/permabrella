@@ -1,3 +1,4 @@
+import { exchangeInfo } from "@/lib/exchange/options";
 import Link from "next/link";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
@@ -18,6 +19,7 @@ export function PostCard({
   compact?: boolean;
 }) {
   const { post, authorDisplay } = item;
+  const wanted=exchangeInfo(post)?.wanted;
   const sourceLabel =
     post.source === "eventbrite"
       ? "Eventbrite"
@@ -38,6 +40,7 @@ export function PostCard({
           ) : null}
         </div>
         <FreshnessNotice post={post} compact={compact} />
+        {wanted && <p className="mt-2 text-sm font-semibold text-[var(--pb-accent-2)]">In return · {wanted}</p>}
         {post.locationDetail ? (
           <p className={`mt-1 text-base text-[var(--perm-text-secondary)] md:text-sm ${compact ? "line-clamp-2" : ""}`}>
             <SharedText text={post.locationDetail} />

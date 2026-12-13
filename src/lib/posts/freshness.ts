@@ -1,3 +1,4 @@
+import { exchangeInfo } from "@/lib/exchange/options";
 import type { posts } from "@/lib/db/schema";
 import { formatEventWhen, formatPosted } from "./format";
 import { eventKind } from "./event-dates";
@@ -16,6 +17,20 @@ export function isPastListing(post: FreshnessPost, now = new Date()): boolean {
 export function listingFreshness(post: FreshnessPost, now = new Date()) {
   const past = isPastListing(post, now);
   const old = now.getTime() - post.updatedAt.getTime() > 90 * 24 * 60 * 60 * 1000;
+  const exchange = exchangeInfo(post);
+  if (exchange) {
+    const closed = post.metadata.exchangeClosed === true;
+    const date = post.metadata.confirmedAt;
+    const confirmed = typeof date === "string" && Number.isFinite(Date.parse(date))
+      ? `Confirmed by the poster ${formatPosted(new Date(date))}. ` : "";
+    const expiry = post.expiresAt
+      ? `Listed until ${formatEventWhen(post.expiresAt)} · NSW time` : "Contact the poster to confirm availability.";
+    return {
+      label: past ? `${closed ? "Completed" : "Expired"} · ${exchange.summary}` : exchange.summary,
+      note: past ? "This listing is no longer active." : confirmed + expiry,
+      tone: past ? "muted" as const : old ? "amber" as const : "green" as const,
+    };
+  }
   if (past) return { label: post.type === "event" ? "Past event" : post.type === "grant" ? "Closed round" : "Expired listing", note: "Kept for reference. Check with the organiser for any new opportunity.", tone: "muted" as const };
   if (typeof post.metadata.advertisedStartDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(post.metadata.advertisedStartDate) && post.metadata.advertisedStartDate < now.toLocaleDateString("en-CA", {timeZone:"Australia/Sydney"})) return { label: "Advertised start date passed", note: "This is a dated advertisement. Ask the advertiser whether any positions remain available.", tone: "amber" as const };
   if (typeof post.metadata.seasonEnd === "string" && post.metadata.seasonEnd < now.toLocaleDateString("en-CA", {timeZone:"Australia/Sydney"})) return { label: "Past CSA season", note: "The recorded season has ended. Check the grower for future enrolment.", tone: "muted" as const };
@@ -47,7 +62,7 @@ export function listingFreshness(post: FreshnessPost, now = new Date()) {
     if (post.metadata.statusLabel === "Rolling applications") return { label: "Rolling applications", note: "No fixed closing date is published. Confirm remaining funding and eligibility with the provider.", tone: "amber" as const };
     return { label: "Check current round", note: "No current deadline is recorded. Check the provider’s website before preparing an application.", tone: "amber" as const };
   }
-  if (["offering", "wanted", "land_available", "land_wanted"].includes(post.type)) {
+  if (["land_available", "land_wanted"].includes(post.type)) {
     return { label: old ? "Confirm availability" : "Community listing", note: post.expiresAt ? `Listed until ${formatEventWhen(post.expiresAt)}.` : "Contact the person who posted this to confirm availability.", tone: old ? "amber" as const : "green" as const };
   }
   return { label: post.type === "news" ? "Community news" : "Community group", note: old ? `Details last updated ${formatPosted(post.updatedAt)}. Check directly for current activities.` : "", tone: "muted" as const };

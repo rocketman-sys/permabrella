@@ -13,8 +13,8 @@ const options: { href: string; label: string; note: string }[] = [
   { href: "/grants/new", label: "Grant or funding round", note: "Create a listing" },
   {
     href: "/offerings/new",
-    label: "Offerings, Wants & Exchange",
-    note: "Create a listing",
+    label: "Community Exchange",
+    note: "Offer something, make a request or arrange a swap",
   },
   { href: "/land-connect/new", label: "Land listing", note: "Create a listing" },
   { href: "/community/new", label: "Q&A thread", note: "Start a discussion" },
