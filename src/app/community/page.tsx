@@ -41,8 +41,8 @@ export default async function CommunityPage({
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
       <PageHeroBar
+        subject="qa"
         title="Community Q&A"
-        iconSrc="/brand/icon-qa.svg"
         subtitle="Practical questions by topic — soil, water, land, preservation, and more."
         actions={
           <Link

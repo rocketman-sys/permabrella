@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { SectionIcon, SectionScene, type Subject } from "@/components/brand/SectionArt";
 import Link from "next/link";
 import { connection } from "next/server";
 import { ShareListing } from "@/components/posts/ShareListing";
@@ -33,7 +33,7 @@ function Section({
   action,
 }: {
   title: string;
-  icon: string;
+  icon: Subject;
   items: Item[];
   empty: string;
   href: string;
@@ -42,14 +42,7 @@ function Section({
   return (
     <section className="min-w-0 rounded-xl border border-[var(--pb-line)] bg-[var(--pb-surface)] px-4 pt-4 pb-2 sm:px-5">
       <div className="mb-2 flex items-center gap-3">
-        <Image
-          alt=""
-          unoptimized
-          width={40}
-          height={40}
-          className="shrink-0 rounded-full bg-[var(--pb-bg)] p-1"
-          src={`/brand/icon-${icon}.svg`}
-        />
+        <SectionIcon subject={icon} size={40} />
         <h2 className="pb-display text-xl">{title}</h2>
       </div>
       {items.length ? (
@@ -100,18 +93,26 @@ export default async function DigestPage() {
   const week = `${formatPosted(from)} – ${formatPosted(new Date(+until - 1))}`;
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 md:py-10">
-      <header className="rounded-2xl border border-[#cad6b7] bg-[#e6edd9] p-5 sm:p-7">
-        <p className="pb-tag text-[var(--pb-accent-2)]">Northern Rivers · NSW</p>
-        <h1 className="pb-display mt-2 text-3xl sm:text-4xl">Weekly community digest</h1>
-        <p className="mt-2 font-bold text-[var(--pb-accent-2)]">{week}</p>
-        <p className="mt-2 max-w-xl text-sm text-[var(--pb-ink-soft)]">
-          The next seven days in NSW time, plus current exchanges and conversations. Updated daily.
-        </p>
-        <ShareListing
-          title="This week in the Northern Rivers | PermaBrella"
-          url={`${SITE_ORIGIN}/digest`}
-          label="Share the weekly digest"
-        />
+      <header className="relative overflow-hidden rounded-2xl border border-[#cad6b7] bg-[#e6edd9] p-5 sm:p-7">
+        <div className="md:w-[63%]">
+          <p className="pb-tag text-[var(--pb-accent-2)]">Northern Rivers · NSW</p>
+          <h1 className="pb-display mt-2 text-3xl sm:text-4xl">Weekly community digest</h1>
+          <p className="mt-2 font-bold text-[var(--pb-accent-2)]">{week}</p>
+          <p className="mt-2 max-w-xl text-sm text-[var(--pb-ink-soft)]">
+            The next seven days in NSW time, plus current exchanges and conversations. Updated daily.
+          </p>
+        </div>
+        <div className="flex items-end justify-between gap-2 md:w-[60%]">
+          <ShareListing
+            title="This week in the Northern Rivers | PermaBrella"
+            url={`${SITE_ORIGIN}/digest`}
+            label="Share the weekly digest"
+          />
+          <SectionScene
+            subject="mail"
+            className="-mr-5 -mb-5 min-w-0 max-w-44 flex-1 sm:-mr-7 sm:-mb-7 md:absolute md:right-0 md:bottom-0 md:m-0 md:w-[40%] md:max-w-none"
+          />
+        </div>
       </header>
       <div className="mt-4 grid items-start gap-4 md:grid-cols-2">
         <div className="grid min-w-0 gap-4">

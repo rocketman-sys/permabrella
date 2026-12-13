@@ -1,8 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" fill="none">
-  <title>Land connect</title>
-  <path d="M 16 30 L 80 22 L 82 70 L 20 76 Z" stroke="#2a2418" stroke-width="4" stroke-linejoin="round"></path>
-  <line x1="20" y1="44" x2="80" y2="37" stroke="#3f5d2a" stroke-width="2" stroke-dasharray="4 3"></line>
-  <line x1="20" y1="58" x2="81" y2="52" stroke="#3f5d2a" stroke-width="2" stroke-dasharray="4 3"></line>
-  <circle cx="62" cy="40" r="8" fill="#2a2418"></circle>
-  <circle cx="62" cy="40" r="3" fill="#fffaf0"></circle>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="32" cy="32" r="31" fill="#f6ead0"/>
+<path d="M5 39Q14 21 31 32Q42 24 59 38Q50 59 31 58Q12 57 5 39" fill="#88a365"/>
+<path d="M7 43Q24 31 57 43Q41 71 7 43" fill="#31553b"/>
+<path d="M12 48Q26 40 41 41M22 54Q29 46 44 42M34 56Q39 46 49 42" fill="none" stroke="#b4c974" stroke-width="3"/>
+<g transform="translate(34 38) scale(0.86)">
+<path d="M0 3C-2-2-14-11-14-21a14 14 0 1128 0C14-11 3-2 0 3" fill="#db6a3d" stroke="#bb502b" stroke-width="1.6"/>
+<circle cx="0" cy="-21" r="6.1" fill="#fff9e9"/>
+</g>
 </svg>

@@ -41,8 +41,8 @@ export default async function GrantsPage({
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
       <PageHeroBar
+        subject="grants"
         title="Community grants & offerings"
-        iconSrc="/brand/icon-grants.svg"
         subtitle="Find funding for local communities, growing food and caring for land across the Northern Rivers."
         actions={
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center sm:justify-end">

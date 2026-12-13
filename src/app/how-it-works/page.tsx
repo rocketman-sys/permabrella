@@ -25,6 +25,7 @@ export default function HowItWorksPage() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-5 md:py-10">
       <PageHeroBar
+        subject="grow"
         title="How it works"
         subtitle="Browse freely. Find a local group, join a workshop or sign in to offer spare seedlings and ask for help."
         actions={

@@ -37,8 +37,8 @@ export default async function LandConnectPage({
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
       <PageHeroBar
+        subject="land"
         title="Land connect"
-        iconSrc="/brand/icon-land.svg"
         subtitle="Explore land connections, farm work, exchanges and support. Each listing explains its scope and what still needs checking."
         actions={
           <Link

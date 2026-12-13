@@ -43,8 +43,8 @@ export default async function EventsPage({
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 sm:py-10">
       <PageHeroBar
+        subject="events"
         title="Events & workshops"
-        iconSrc="/brand/icon-events.svg"
         subtitle="Find a market, skill share or working bee. You can post one date or a series. All dates use NSW time."
         actions={
           <Link

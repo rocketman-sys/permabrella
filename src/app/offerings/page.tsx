@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
+import { PageHeroBar } from "@/components/layout/PageHeroBar";
 import { redirect } from "next/navigation";
 import { ShareListing } from "@/components/posts/ShareListing";
 import { SITE_ORIGIN } from "@/lib/site";
@@ -42,23 +42,13 @@ export default async function OfferingsPage({ searchParams }: { searchParams: Pr
   return (
     <div className="mx-auto max-w-5xl px-4 py-5 md:py-10">
       <section aria-labelledby="exchange-heading">
-        <div className="flex items-center gap-3">
-          <Image
-            src="/brand/icon-offerings.svg"
-            alt=""
-            width={44}
-            height={44}
-            unoptimized
-            className="rounded-full border border-[var(--pb-line)] bg-[var(--pb-surface)] p-1"
-          />
-          <h1 id="exchange-heading" className="pb-display text-2xl min-[380px]:text-3xl sm:text-4xl">
-            Community Exchange
-          </h1>
-        </div>
-        <p className="mt-2 text-[var(--pb-ink-soft)]">
-          Give a neighbour your spare seedlings, find a helping hand or swap what you grow.
-        </p>
-        <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-4">
+        <PageHeroBar
+          subject="offerings"
+          headingId="exchange-heading"
+          title="Community Exchange"
+          subtitle="Give a neighbour your spare seedlings, find a helping hand or swap what you grow."
+        />
+        <div className="grid grid-cols-3 gap-2 sm:gap-4">
           {(Object.keys(intents) as Intent[]).map((k) => (
             <Link
               key={k}

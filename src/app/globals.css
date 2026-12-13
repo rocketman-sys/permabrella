@@ -64,12 +64,12 @@
 
 html {
   background-color: var(--pb-bg);
-  /* Lighter wash so meadow tile reads clearly (matches former hero tuning). */
+  /* Keep the repeated pattern quieter than the illustrated page headings. */
   background-image: linear-gradient(
       165deg,
-      color-mix(in srgb, var(--pb-surface) 90%, transparent) 0%,
-      color-mix(in srgb, var(--pb-surface) 88%, transparent) 45%,
-      color-mix(in srgb, var(--pb-bg-alt) 90%, transparent) 100%
+      color-mix(in srgb, var(--pb-surface) 96%, transparent) 0%,
+      color-mix(in srgb, var(--pb-surface) 95%, transparent) 45%,
+      color-mix(in srgb, var(--pb-bg-alt) 96%, transparent) 100%
     ),
     var(--pb-page-bg-tile);
   background-size: 100% 100%, 140px 140px;
@@ -115,4 +115,12 @@ body {
 
 .pb-divider {
   border-top: 1px dashed var(--pb-line);
+}
+
+/* The landscape stays below the counter labels and doesn't add page height. */
+.pb-home-intro {
+  background-image: url("/brand/scenes/meadow.svg");
+  background-position: center bottom;
+  background-size: 100% clamp(1.3rem, 4vw, 3.5rem);
+  background-repeat: no-repeat;
 }
