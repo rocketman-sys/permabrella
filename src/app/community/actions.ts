@@ -11,6 +11,7 @@ import {
 } from "@/lib/community/service";
 import { parseRegionParam } from "@/lib/regions";
 import { revalidatePath } from "next/cache";
+import { invalidatePublicStats } from "@/lib/posts/public-cache";
 import { redirect } from "next/navigation";
 
 export type CommunityFormState = { error?: string; ok?: boolean } | null;
@@ -48,6 +49,7 @@ export async function createThreadAction(
   revalidatePath("/");
   revalidatePath(`/community/${topicSlug}`);
   revalidatePath("/");
+  invalidatePublicStats();
   redirect(`/community/${topicSlug}/${id}`);
 }
 

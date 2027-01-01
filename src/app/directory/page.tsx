@@ -7,6 +7,7 @@ import { GroupSearchForm } from "@/components/search/GroupSearchForm";
 import { DirectoryPagination, directoryPageUrl } from "@/components/search/DirectoryPagination";
 import { DIRECTORY_PAGE_SIZE, listDirectoryPage, type PostWithAuthor } from "@/lib/posts/service";
 import { parseArea } from "@/lib/search/areas";
+import { browseDefaultDirectory } from "@/lib/posts/public-cache";
 import { firstParam, normalizeSearchQuery, type SearchParam } from "@/lib/search/filters";
 
 export const metadata = pageMetadata({
@@ -32,7 +33,7 @@ export default async function DirectoryPage({
   let pageCount = 1;
   let loadFailed = false;
   try {
-    ({ items, total, page, pageCount } = await listDirectoryPage({ region, query, page: requestedPage }));
+    ({ items, total, page, pageCount } = await (!region && !query && requestedPage === 1 ? browseDefaultDirectory() : listDirectoryPage({ region, query, page: requestedPage })));
   } catch {
     console.error("[directory] Unable to load community groups.");
     loadFailed = true;

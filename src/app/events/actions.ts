@@ -6,6 +6,7 @@ import { auth } from "@/lib/auth";
 import { parseRegionParam } from "@/lib/regions";
 import { createEventDates } from "@/lib/posts/service";
 import { revalidatePath } from "next/cache";
+import { invalidatePublicBrowse } from "@/lib/posts/public-cache";
 import { redirect } from "next/navigation";
 
 export type FormState = { error?: string } | null;
@@ -74,6 +75,7 @@ export async function createEventAction(_prev: FormState, formData: FormData): P
     return { error: "We couldn’t publish those dates. Check your connection and try again." };
   }
 
+  invalidatePublicBrowse();
   revalidatePath("/events");
   revalidatePath("/digest");
   revalidatePath("/");

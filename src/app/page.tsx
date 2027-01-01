@@ -7,7 +7,8 @@ import { QuickAccessCard } from "@/components/brand/QuickAccessCard";
 import { HomeTour } from "@/components/brand/HomeTour";
 import { HeroStats } from "@/components/brand/HeroStats";
 import { GlobalSearchForm } from "@/components/search/GlobalSearchForm";
-import { getHeroStats, listNewsPostsSafe } from "@/lib/posts/service";
+import { listNewsPostsSafe } from "@/lib/posts/service";
+import { browseHeroStats } from "@/lib/posts/public-cache";
 import { formatPosted } from "@/lib/posts/format";
 import { FOUNDING_PARTNER_LABEL, ROOTS_RIVERS_GROUP_ID } from "@/lib/posts/featured-groups";
 import { parseRegionParam, type Region } from "@/lib/regions";
@@ -260,7 +261,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
 }
 
 async function HomeStats() {
-  const stats = await getHeroStats();
+  const stats = await browseHeroStats();
   return <HeroStats stats={stats} />;
 }
 

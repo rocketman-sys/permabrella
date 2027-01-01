@@ -7,6 +7,7 @@ import { PostList } from "@/components/posts/PostList";
 import { GrantsClosingSoon } from "@/components/posts/GrantsClosingSoon";
 import { ConservationSupport } from "@/components/posts/ConservationSupport";
 import { listGrantsClosingSoon, listPostsByType } from "@/lib/posts/service";
+import { browseDefaultGrants } from "@/lib/posts/public-cache";
 import { parseArea } from "@/lib/search/areas";
 import { matchesGrantFilters, parseGrantFilters } from "@/lib/posts/grant-filters";
 
@@ -27,10 +28,12 @@ export default async function GrantsPage({
   const filtered = Boolean(region) || filters.applicant !== "all" || filters.funding !== "all";
   const view = filters.funding === "closed" ? "past" : "current";
   const now = new Date();
-  const [items, deadlines] = await Promise.all([
-    listPostsByType({ type: "grant", region, view, limit: 100 }),
-    view === "current" ? listGrantsClosingSoon({ region, now }) : Promise.resolve([]),
-  ]);
+  const {items, deadlines} = !filtered && view === "current"
+    ? await browseDefaultGrants()
+    : await Promise.all([
+      listPostsByType({ type: "grant", region, view, limit: 100 }),
+      view === "current" ? listGrantsClosingSoon({ region, now }) : Promise.resolve([]),
+    ]).then(([items, deadlines]) => ({items, deadlines}));
   const matches = items.filter(({ post }) => matchesGrantFilters(post, filters, now));
   const closingSoon = deadlines.filter((post) => matchesGrantFilters(post, filters, now));
   const closingIds = new Set(closingSoon.map((grant) => grant.id));

@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth";
 import { parseRegionParam } from "@/lib/regions";
 import { createUserPost, listPostsByType } from "@/lib/posts/service";
 import { NextResponse } from "next/server";
+import { invalidatePublicBrowse } from "@/lib/posts/public-cache";
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
@@ -170,5 +171,6 @@ export async function POST(req: Request) {
       type === "grant" ? ["grant"] : type === "news" ? ["news"] : [],
   });
 
+  if (type === "event" || type === "grant" || type === "directory_entry") invalidatePublicBrowse();
   return NextResponse.json({ id }, { status: 201 });
 }

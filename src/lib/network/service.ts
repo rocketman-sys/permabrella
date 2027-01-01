@@ -6,7 +6,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { networkEnquiryLimits, users } from "@/lib/db/schema";
 import { resend } from "@/lib/email";
-import { SITE_ORIGIN } from "@/lib/site";
+import { sendEnquiryAlerts } from "./notifications";
 import { canManageEnquiries, type EnquiryInput } from "./options";
 import { saveEnquiryQuery } from "./queries";
 
@@ -35,14 +35,11 @@ export async function saveEnquiry(input: EnquiryInput, ip: string) {
 
 /** Only an inbox link is emailed. Visitor details remain behind administrator sign-in. */
 export async function notifyEnquiryTeam() {
-  const to = process.env.NETWORK_ENQUIRY_EMAIL;
-  if (!to || !resend || !process.env.EMAIL_FROM) return;
-  try {
-    const { error } = await resend.emails.send({
-      from: process.env.EMAIL_FROM, to,
-      subject: "New PermaBrella network enquiry",
-      text: `A new membership expression of interest or team enquiry is ready to review.\n\nSign in to the private inbox: ${SITE_ORIGIN}/admin/enquiries\n\nVisitor details are available only to site administrators.`,
-    });
-    if (error) throw new Error("Notification failed");
-  } catch { console.error("[network-enquiry] Notification failed; submission remains in the private inbox."); }
+  const sender = resend;
+  await sendEnquiryAlerts({
+    projectRecipient: process.env.NETWORK_ENQUIRY_EMAIL,
+    ownerRecipient: process.env.NETWORK_OWNER_NOTIFICATION_EMAIL,
+    from: process.env.EMAIL_FROM,
+  }, sender ? (alert) => sender.emails.send(alert) : undefined,
+  () => console.error("[network-enquiry] Notification failed; submission remains in the private inbox."));
 }

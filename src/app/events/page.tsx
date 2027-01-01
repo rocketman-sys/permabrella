@@ -6,6 +6,7 @@ import { PostList } from "@/components/posts/PostList";
 import { PageHeroBar } from "@/components/layout/PageHeroBar";
 import { EVENT_STYLES, eventStyle, eventStyleLabel, parseEventStyle } from "@/lib/posts/event-styles";
 import { listPostsByType } from "@/lib/posts/service";
+import { browseDefaultEvents } from "@/lib/posts/public-cache";
 import { areas, parseArea } from "@/lib/search/areas";
 
 export const metadata = pageMetadata({
@@ -25,7 +26,9 @@ export default async function EventsPage({
   const style = parseEventStyle(params.style);
   const view = params.view === "past" ? "past" : "current";
   const period = view === "past" ? undefined : eventPeriods.find((p) => p.value === params.when)?.value;
-  const listed = await listPostsByType({ type: "event", region, view, period, limit: 100 });
+  const listed = !region && !period && !style && view === "current"
+    ? await browseDefaultEvents()
+    : await listPostsByType({ type: "event", region, view, period, limit: 100 });
   const items = style ? listed.filter(({ post }) => eventStyle(post) === style) : listed;
   const dated = items.filter(({ post }) => eventKind(post) === "dated");
   const groups = [

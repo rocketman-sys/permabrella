@@ -1,11 +1,13 @@
 'use server';
 import { auth } from '@/lib/auth';
 import { revalidatePath } from 'next/cache';
+import { invalidatePublicBrowse } from '@/lib/posts/public-cache';
 import { redirect } from 'next/navigation';
 import { saveListing, rollbackListing } from '@/lib/listing-edits/service';
 import { EditError } from '@/lib/listing-edits/policy';
 export type EditState = {error?:string} | null;
 function refresh(id:string,path:string) {
+  invalidatePublicBrowse();
   for(const page of ['/', '/directory','/grants','/land-connect','/search',path,`/listings/${id}/edit`,`/listings/${id}/history`]) revalidatePath(page);
 }
 export async function editListingAction(id:string,_state:EditState,form:FormData):Promise<EditState> {
