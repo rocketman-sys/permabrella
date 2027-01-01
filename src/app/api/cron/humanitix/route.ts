@@ -1,6 +1,7 @@
 import { verifyCronRequest } from "@/lib/cron/verify";
 import { syncHumanitixEvents } from "@/lib/integrations/humanitix";
 import { NextResponse } from "next/server";
+import { invalidatePublicBrowse } from "@/lib/posts/public-cache";
 
 export async function GET(request: Request) {
   if (!verifyCronRequest(request)) {
@@ -11,5 +12,6 @@ export async function GET(request: Request) {
   if (!result.ok) {
     return NextResponse.json(result, { status: 502 });
   }
+  invalidatePublicBrowse();
   return NextResponse.json(result);
 }

@@ -29,10 +29,14 @@ automatically delete enquiries. Do not forward enquiry details to other groups
 without the submitter's agreement.
 
 Optional `NETWORK_ENQUIRY_EMAIL` sends a generic new-enquiry alert through the
-existing Resend setup. The email contains only the private inbox link, not visitor
-details. Missing configuration or a failed alert does not discard the submission.
-There are no automatic emails to visitor-supplied addresses. Configure only an
-approved team recipient; they need a site administrator account to open the link.
+existing Resend setup. `NETWORK_OWNER_NOTIFICATION_EMAIL` optionally sends the
+same alert directly to an approved owner recipient. Both are separate messages
+(deduplicated if the addresses match). The email contains only the private inbox
+link, not visitor details. Missing configuration or a failed alert does not
+discard the submission or prevent a separate recipient from being notified.
+Routine account signups do not create enquiries or trigger alerts. There are no
+automatic emails to visitor-supplied addresses. Configure only approved recipients;
+they need a site administrator account to open the link.
 
 ## Schema and release
 

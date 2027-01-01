@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth";
 import { parseRegionParam } from "@/lib/regions";
 import { createUserPost } from "@/lib/posts/service";
 import { revalidatePath } from "next/cache";
+import { invalidatePublicBrowse } from "@/lib/posts/public-cache";
 import { redirect } from "next/navigation";
 
 export type FormState = { error?: string } | null;
@@ -48,6 +49,7 @@ export async function createDirectoryEntryAction(
     imageUrl: imageUrl || null,
   });
 
+  invalidatePublicBrowse();
   revalidatePath("/directory");
   revalidatePath("/");
   redirect(`/directory/${id}`);

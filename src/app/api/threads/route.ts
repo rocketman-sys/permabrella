@@ -2,6 +2,7 @@ import { auth } from "@/lib/auth";
 import { createThread, getTopicBySlug, listThreadsForTopic } from "@/lib/community/service";
 import { parseRegionParam } from "@/lib/regions";
 import { NextResponse } from "next/server";
+import { invalidatePublicStats } from "@/lib/posts/public-cache";
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
@@ -81,6 +82,7 @@ export async function POST(req: Request) {
     region: region ?? null,
   });
 
+  invalidatePublicStats();
   return NextResponse.json(
     { id, topicSlug: topic.slug },
     { status: 201 }
